@@ -332,3 +332,32 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [i18n(es): fix mistranslated brand names and terminology, translate missing strings (#2033)](https://github.com/NuvioMedia/NuvioMobile/pull/2033) @Mangel-CC  
 > - [fix(addons): skip cloud sync for guest sessions (#1846)](https://github.com/NuvioMedia/NuvioMobile/pull/1846) @ofers  
 > 
+
+## 1.1.0-beta.4 — 2026-11-28
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.4
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.4-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - [feat(player): audio night mode on Android (#2809)](https://github.com/NuvioMedia/NuvioMobile/pull/2809) @kernexshadow  
+> - [i18n: add French strings for audio sync and ASS styling, fix wording (#2783)](https://github.com/NuvioMedia/NuvioMobile/pull/2783) @SK-Gits  
+> - [Add built-in Usenet sources on Android (#2725)](https://github.com/NuvioMedia/NuvioMobile/pull/2725) @kernexshadow  
+> - de46440d fix(profiles): switch profiles behind a shared launch screen @tapframe  
+> - [fix(ios): drop the libmpv option mpv does not have (#2803)](https://github.com/NuvioMedia/NuvioMobile/pull/2803) @WhiteGiso  
+> - [i18n(vi): add audio_sync strings and update autosync toast + strings.xml (#2800)](https://github.com/NuvioMedia/NuvioMobile/pull/2800) @blueocean2308  
+> - [fix(player): retry the ExoPlayer chapter read after a transient failure (#2799)](https://github.com/NuvioMedia/NuvioMobile/pull/2799) @kernexshadow  
+> - [perf(subtitles): bump nuvio-libass to v0.0.15 (#2798)](https://github.com/NuvioMedia/NuvioMobile/pull/2798) @skoruppa  
+> - [Update Hungarian translations (#2767)](https://github.com/NuvioMedia/NuvioMobile/pull/2767) @emgeje  
+> - [i18n(el): sync the Greek locale with 1.1.0-beta.3 (downloads, Plex/Silo servers, playback fallback) (#2791)](https://github.com/NuvioMedia/NuvioMobile/pull/2791) @nosvasedis  
+> - [feat(player): add audio-based subtitle sync fallback (#2732)](https://github.com/NuvioMedia/NuvioMobile/pull/2732) @DavidVamaiotu  
+> - [Use shorter dates in Continue Watching and horizontal episode cards (#2782)](https://github.com/NuvioMedia/NuvioMobile/pull/2782) @skoruppa  
+> - [Add a memory-only torrent cache option (#2781)](https://github.com/NuvioMedia/NuvioMobile/pull/2781) @skoruppa  
+> - [perf(autosync): faster, more reliable embedded-subtitle sync across mobile (#2779)](https://github.com/NuvioMedia/NuvioMobile/pull/2779) @DavidVamaiotu  
+> - [fix(debrid): match ampersand filename variants (#2768)](https://github.com/NuvioMedia/NuvioMobile/pull/2768) @ofers  
+> - [perf(subtitles): render ASS with Laskco's libass fork (nuvio-libass v0.0.14) (#2764)](https://github.com/NuvioMedia/NuvioMobile/pull/2764) @skoruppa  
+> - [fix(player): restore ASS styling and sizing (#2698)](https://github.com/NuvioMedia/NuvioMobile/pull/2698) @Laskco  
+> - [fix(player): addon subtitles load when Nuvio's server is unreachable and auto-select when addons are slow (#2734)](https://github.com/NuvioMedia/NuvioMobile/pull/2734) @DavidVamaiotu  
+> 

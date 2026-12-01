@@ -74,6 +74,8 @@ This fork keeps the parts of NuvioMobile that suit a TV and leaves its touch UI 
 - The **Top Shelf extension** puts your content on the Apple TV home screen, with a progress bar on titles you are partway through and your custom posters. It's available in source builds only because free-Apple-ID re-signing breaks extension signatures, so the sideload IPA omits it.
 - The UI supports English, French, Spanish, German, Italian and **Vietnamese (Tiếng Việt)**. German, Spanish, French, Italian and Vietnamese are fully translated in beta 20, new strings included. The Stage text, the Discover menus and genre names, the Library's list names and the loading screen's title logo follow your language. With Metadata Language selected, heroes and rows arrive localized instead of briefly appearing in English, and row captions localize as they enter view.
 - **Settings → About** displays the version, build number, beta tag and commit alongside the tvOS version and device model. A bug report can finally identify its exact build.
+- **Clear Cache** (Settings → About, the last row) frees the storage used by saved artwork on the Apple TV. Posters download again when a screen needs them. Your account, settings, add-ons and watch progress are not touched.
+- **Switching profile shows a cover** reading "Switching profile…" until the next profile is ready. Signing out shows "Signing out…". If a Debrid Cloud list, add-on refresh, settings sync or stream press is still in progress for the previous profile, it no longer lands in the next one.
 
 ### Stremio addon ecosystem
 

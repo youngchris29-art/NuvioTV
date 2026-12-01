@@ -13,6 +13,17 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## beta.27 RELEASED 2026-12-01T02:11Z (public; build 154, `cd3c791dd` = `0e7306a5d` + bump, tag `tvos-v0.3.0-beta.27`, both repos Latest)
+
+- **Carries:** Clear Cache (Settings › About, last row) and the scope-identity batch, waves 1 to 5: the switch cover, and the Debrid Cloud list, add-on list, settings and service-key sync, Simkl and player hand-offs each bound to the profile and account they started under. No new setting. Outer `c1909eb` (pointer, README lines for Clear Cache and the profile cover).
+- **On whose word:** Christian, 2026-11-30 evening: "by-hand is clear, keep the deleted-profile line, cut beta 28"; the last release was beta 26, so the number was asked on a card and he chose public beta 27 (decisions CW, CX in the batch doc).
+- **Notes:** published 02:10Z and 02:11Z on `youngchris29-art/NuvioMobile` and `youngchris29-art/NuvioTV`; the generated commit list (181 lines) was replaced within the minute with the list-free notes (`docs/research/scope-identity-2026-11-26/cut-beta27/notes-list-free.md`), read back equal on both. Source: `docs/comms-beta27-release-notes-2026-11-30.md` (5/5, cleansed). Known limits name the parked ownership paths, including the deleted-profile line as Christian kept it; the Top Shelf line says source builds only.
+- **IPA:** 43.8 MB, stamped `tvos-v0.3.0-beta.27` / `cd3c791d`; dry run and publish logs in `docs/research/scope-identity-2026-11-26/cut-beta27/`.
+- **NOT SENT:** the Reddit block and comment (`docs/comms-beta27-reddit-block-2026-11-30.md`, `docs/comms-beta27-reddit-comment-2026-11-30.md`, both 5/5), a #34 follow-up saying Clear Cache is out, tester DMs. Each needs its own go.
+- **Not verified at cut:** Simkl against a real account; a switch while the previous profile is still loading on a real Apple TV; wave 5 box rows D5 and X6; `PlayerTransportUITests/testExactStageCancelledByNewPress` counted as the known sim-speed flake.
+- **Apple TV:** runs Release `0e7306a5` (build 153), the same app code as the release minus the build number.
+- **Next:** the ownership batch (watch-progress, Top Shelf, slot wipe) and #35 are open; nothing is scheduled.
+
 ## GitHub comms 2026-11-30 (three replies SENT: #37, #36, #35)
 - **SENT 2026-11-30T15:40Z on Christian's "go on all replies"**, each read back equal to its draft: #37 subtitle style (https://github.com/youngchris29-art/NuvioTV/issues/37#issuecomment-7283391485), #36 Home banner and Top Shelf (https://github.com/youngchris29-art/NuvioTV/issues/36#issuecomment-7283392599), #35 Up click (https://github.com/youngchris29-art/NuvioTV/issues/35#issuecomment-7283393718). Drafts: `docs/comms-github-37-subtitle-style-2026-11-30.md`, `docs/comms-github-36-hero-top-shelf-2026-11-30.md`, `docs/comms-github-35-up-click-2026-11-30.md` (local).
 - **#37 (jamierc, new):** the reply lists today's Settings › Subtitles & Audio rows, says Aether draws text subtitles from them, asks which Size setting he changes, whether NuvioTV's Size does nothing on Aether, and which kind of subtitle. Six requests noted, no date. Not verified: that Size visibly changes on Aether on the box.

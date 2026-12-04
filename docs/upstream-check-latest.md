@@ -2,14 +2,14 @@
 
 Overwritten by the `nuvio-upstream-check` scheduled task on every run. The dated reports it also writes (`docs/upstream-port-plan-YYYY-MM-DD.md`, `docs/nuviotv-android-upstream-port-plan-YYYY-MM-DD.md`) stay local and are gitignored; this file is the only tracked record and carries the baselines the next run starts from.
 
-- **Run:** 2026-12-03
-- **NuvioMobile baseline** (`NuvioMedia/NuvioMobile` `cmp-rewrite`): `228e1fab9` — dated report `docs/upstream-port-plan-2026-12-03.md`
-- **NuvioTV Android baseline** (`NuvioMedia/NuvioTV` `dev`): `feb23fefc` — dated report `docs/nuviotv-android-upstream-port-plan-2026-12-03.md`
+- **Run:** 2026-12-04
+- **NuvioMobile baseline** (`NuvioMedia/NuvioMobile` `cmp-rewrite`): `81938a3b6` — dated report `docs/upstream-port-plan-2026-12-04.md`
+- **NuvioTV Android baseline** (`NuvioMedia/NuvioTV` `dev`): `9ba270d60` — dated report `docs/nuviotv-android-upstream-port-plan-2026-12-04.md`
 
-## NuvioMobile — 2026-12-03
+## NuvioMobile — 2026-12-04
 
-Upstream `NuvioMedia/NuvioMobile` (`cmp-rewrite`): `81e9cc60d` -> `228e1fab9`. 25 non-merge commits plus translations. Fork tip checked: `cd3c791dd`. **New baseline: `228e1fab9`.** Ports: (1) "show only preferred languages" no longer hides every subtitle (`shared/.../PlayerTrackSelection.kt`, S); (2) language-normalisation perf (`shared/.../PlayerLanguagePreferences.kt`, XS); (3) addon subtitle ordering (`SubtitleRepository.kt`, check consumers first). Deferred: ClearKey DRM (no tvOS playback path), still-watching prompt (new UI and setting), Home rows follow add-ons order (per-profile state, after the ownership batch). Rest is Compose-only or translations.
+Upstream `NuvioMedia/NuvioMobile` (`cmp-rewrite`): `228e1fab9` -> `81938a3b6`. 26 non-merge commits (about 8 translations/CI/version). Fork tip checked: `cd3c791dd`. **New baseline: `81938a3b6`.** Ports: (1) keep subtitles from addon stream responses (`shared/.../streams/StreamParser.kt`, S); (2) preserve addon cast TMDB IDs (`MetaDetailsParser.kt`, XS). Checks: no 0/0 progress sync for MX completions (`WatchProgressRepository.kt`, S, watch-progress is parked), late-arriving addon subtitle pick (map to native tvOS selection, M), `nuvio://` auto-play (XS, needs a tvOS handler). Deferred: add-on refresh cancel on profile change (identity root, needs a design round). Rest is Android-only, Compose-only or translations.
 
-## NuvioTV Android — 2026-12-03
+## NuvioTV Android — 2026-12-04
 
-Upstream `NuvioMedia/NuvioTV` (`dev`): `08e810df4` -> `feb23fefc`. 33 commits, 20 non-merge: 403/428 User-Agent fallback, subtitle ZIP archives and season-pack pick, Usenet episode matching, Continue Watching stale-resume fixes, MPV/ExoPlayer startup fixes, translations. **New baseline: `feb23fefc`.** No ports ready; small checks: User-Agent fallback on header-gated add-ons, subtitle ZIP, CW stale resumes. Details: `docs/nuviotv-android-upstream-port-plan-2026-12-03.md`.
+Upstream `NuvioMedia/NuvioTV` (`dev`): `feb23fefc` -> `9ba270d60`. 31 non-merge commits: episode calendar (agenda, month view, premiere badges, Simkl/MDBList following), slim episode schedules from addons, template formatting for usenet and media-server results, bingeGroup stream-badge matching, translations. **New baseline: `9ba270d60`.** No ports ready; small check: bingeGroup badge matching. Details: `docs/nuviotv-android-upstream-port-plan-2026-12-04.md`.

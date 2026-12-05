@@ -24,6 +24,55 @@
 //   limit   max events fetched per room (pagination stops at `since`)
 //   summary true → human-readable digest; false → JSON on stdout
 //   log     absolute path of a progress log (ego only flushes stdout at exit)
+//   thread  optional Reddit post id (^[a-z0-9]{5,20}$) whose comment thread is
+//           read after the inbox; null/absent → no thread read at all (no new
+//           requests, no new summary section, no new JSON keys)
+//   threadSince  optional ISO watermark for the thread (its own, separate from
+//           `since`); comments created strictly after it are "new", older ones
+//           edited after it are "edited"; null/absent → full read
+//   threadTimeoutMs  optional per-request timeout for thread reads (default 20000)
+//   threadChecked  optional ISO time of the last thread read a finished run processed
+//   threadState  optional path of the thread's seen-list (absent → no file is read
+//           or written and nothing is ever "late")
+//   timeout  the wrapper's run limit in seconds (budget for the thread read)
+//
+// Thread read (only when CFG.thread is set): GET-only, same-origin from the
+// logged-in chat page (`/comments/<post>.json?raw_json=1&sort=new&limit=500`
+// with credentials "include", raced against a timeout like the inbox read).
+// "more" / "continue this thread" stubs are followed one subtree at a time via
+// `/comments/<post>/_/<commentId>.json` (never /api/morechildren, which 403s),
+// at most 10 follow-ups within min(60 s, what the run's timeout leaves minus a
+// 15 s reserve), one absolute deadline shared by the name lookup, the seen-list
+// read and every request (a follow-up needs 1 s left or it is a time-budget
+// error); with under 25 s left the read is skipped (NOT READ). The walk is
+// strict: a follow-up counts only if it returns the requested comment for this
+// post, and any child, listing or id it does not fully understand (unknown kind,
+// missing data or id, non-numeric created_utc, a listing with `after`, odd
+// `replies`, a stub id outside [a-z0-9]) is an error, so the read is INCOMPLETE,
+// never silently whole. readThread never throws. Result in `thread` (JSON) and a
+// "## Thread <id>" summary section; its errors go to `errors` AND `threadErrors`
+// and print as a "Thread problem:" line. A thread failure never changes the exit
+// code, never prints under "Errors:" and never affects `chatComplete` or the inbox;
+// it only makes the whole-run `complete` false. The section says NOT READ or
+// INCOMPLETE and then "Thread watermark: HOLD (…)" whenever the read was not
+// whole; only a complete read prints "Thread newest comment:". The scheduled
+// run parses those exact strings. "Newest event overall" stays chat + inbox only.
+// Seen-list (threadState): {"postId", "ids": {commentId: firstSeen ISO}}, read before
+// and rewritten (temp file + rename) after any read that parsed. A comment created
+// after threadSince is "new"; an older one first seen after threadChecked is "late"
+// (spam-filter approvals keep their old created_utc); an older one edited after
+// threadChecked minus 5 min is "edited". A missing, unreadable or other-post file
+// seeds the list: with threadChecked set, comments created in the 14 days before it
+// (or later) are stamped with this read's time, so the older ones are listed once
+// as "late" and a "Thread note:" line (informational, not a hold) says so; without
+// threadChecked every comment is stamped with its own time (nothing late). An
+// unreadable file or a failed write is also a thread error, so that run holds.
+// Each comment carries its raw `body` in the JSON; the summary prints the first
+// line and, when the whole text says more, an indented "  text: …" line (all
+// whitespace collapsed, capped at 1500 chars with "… (cut, <n> chars)"). Comment
+// text, first lines and error strings are always single-line and indented or
+// prefixed, so a comment can never forge a "## Thread" or "Thread …" line; chat
+// names, invite and inbox fields go through the same oneLine() in the summary.
 //
 // Unanswered rooms: independent of `since`, every joined room's newest ORIGINAL
 // message (edits, rel_type m.replace, are ignored for this) is checked; if its
@@ -55,10 +104,16 @@
 // and sign in) · 4 ego-browser page/control-plane failure or any other unexpected
 // throw (one line on stderr).
 
+const runStartMs = Date.now();
 const fs = await import("node:fs/promises");
 const L = async (m) => { if (CFG.log) { try { await fs.appendFile(CFG.log, new Date().toISOString() + " " + m + "\n"); } catch (e) {} } };
 const sinceMs = CFG.since ? Date.parse(CFG.since) : 0;
 if (Number.isNaN(sinceMs)) { console.error("fetch-dms: --since is not a parseable timestamp: " + CFG.since); process.exit(4); }
+const threadSinceMs = CFG.threadSince ? Date.parse(CFG.threadSince) : 0;
+if (Number.isNaN(threadSinceMs)) { console.error("fetch-dms: --thread-since is not a parseable timestamp: " + CFG.threadSince); process.exit(4); }
+const threadCheckedMs = CFG.threadChecked ? Date.parse(CFG.threadChecked) : null;
+if (Number.isNaN(threadCheckedMs)) { console.error("fetch-dms: --thread-checked is not a parseable timestamp: " + CFG.threadChecked); process.exit(4); }
+if (CFG.thread && !/^[a-z0-9]{5,20}$/.test(String(CFG.thread))) { console.error("fetch-dms: --thread is not a valid post id: " + CFG.thread); process.exit(4); }
 const out = { fetchedAt: new Date().toISOString(), since: CFG.since || null, me: null, chat: [], unanswered: [], pending: [], pendingChecked: false, unreadable: [], roomListFailed: false, complete: false, chatComplete: false, inbox: [], errors: [], inboxErrors: [] };
 
 let task, page;
@@ -198,7 +253,183 @@ const readInvites = async (get, me, nowMs) => {
   items.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
   return { ok: true, status: r.status, items };
 };
-const chatErrorsOf = (out) => out.errors.filter((e) => !(out.inboxErrors || []).includes(e));
+const oneLine = (v) => String(v).replace(/[\s\u0085\u001c-\u001e]+/g, " ").trim();
+const threadPath = (postId, sub) => "/comments/" + postId + (sub ? "/_/" + sub : "") + ".json?raw_json=1&sort=new&limit=500";
+const threadIdOk = (s) => typeof s === "string" && /^[a-z0-9]+$/.test(s);
+const threadFirstLine = (body) => {
+  for (const l of String(body || "").split("\n")) {
+    const t = oneLine(l);
+    if (t) return t.slice(0, 200);
+  }
+  return "";
+};
+const threadIsListing = (j) => Array.isArray(j) && j.length === 2 && !!j[0] && !!j[0].data && Array.isArray(j[0].data.children) && !!j[0].data.children[0] && !!j[0].data.children[0].data && !!j[1] && !!j[1].data && Array.isArray(j[1].data.children);
+const threadNotRead = (postId, errors) => ({ postId, sub: null, read: false, complete: false, numComments: null, seen: 0, comments: [], newCount: 0, lateCount: 0, editedCount: 0, newest: null, stubs: { found: 0, followed: 0, left: 0 }, seeded: false, seedWindow: false, errors: (errors || []).map(oneLine) });
+const threadWithErrors = (tr, errs) => {
+  const more = (errs || []).map(oneLine);
+  if (!more.length) return tr;
+  const errors = tr.errors.concat(more);
+  return Object.assign({}, tr, { errors, complete: false });
+};
+const classifyThreadComment = (c, w) => {
+  const sinceMs = w && w.sinceMs ? w.sinceMs : 0;
+  const checkedMs = w && typeof w.checkedMs === "number" && !Number.isNaN(w.checkedMs) ? w.checkedMs : sinceMs;
+  if (!sinceMs) return "new";
+  if (c.createdMs > sinceMs) return "new";
+  if (!(c.firstSeenMs <= checkedMs)) return "late";
+  if (c.editedMs !== null && c.editedMs !== undefined && c.editedMs > checkedMs - 300000) return "edited";
+  return null;
+};
+const applyThreadState = (prevState, recorded, postId, fetchedAtISO, checkedMs) => {
+  const seeded = !prevState || typeof prevState !== "object" || prevState.postId !== postId || !prevState.ids || typeof prevState.ids !== "object" || Array.isArray(prevState.ids);
+  const ids = {};
+  if (!seeded) {
+    for (const k of Object.keys(prevState.ids)) {
+      const v = prevState.ids[k];
+      if (threadIdOk(k) && typeof v === "string" && !Number.isNaN(Date.parse(v))) ids[k] = v;
+    }
+  }
+  const seedWindow = seeded && typeof checkedMs === "number" && Number.isFinite(checkedMs);
+  for (const c of recorded) {
+    if (!threadIdOk(c.id)) continue;
+    if (seeded) ids[c.id] = seedWindow && !(Date.parse(c.ts) <= checkedMs - 14 * 86400000) ? fetchedAtISO : c.ts;
+    else if (!Object.prototype.hasOwnProperty.call(ids, c.id)) ids[c.id] = fetchedAtISO;
+  }
+  return { state: { postId, ids }, seeded, seedWindow };
+};
+const threadWalkAll = async (tget, postId, c, st) => {
+  const now = typeof c.now === "function" ? c.now : Date.now;
+  const maxFollow = typeof c.maxFollow === "number" ? c.maxFollow : 10;
+  const start = now();
+  const deadlineAt = typeof c.deadlineAt === "number" ? c.deadlineAt : start + (typeof c.deadlineMs === "number" ? c.deadlineMs : 60000);
+  const deadlineMs = typeof c.deadlineMs === "number" ? c.deadlineMs : deadlineAt - start;
+  const errors = st.errors;
+  if (now() + 1000 > deadlineAt) { errors.push("thread: time budget of " + deadlineMs + " ms used up before the first request"); return; }
+  let first;
+  try { first = await tget(threadPath(postId)); } catch (e) { errors.push("thread: request failed: " + (e && e.message || e)); return; }
+  if (!first || first.status !== 200) { errors.push("thread: HTTP " + (first ? first.status : 0)); return; }
+  if (!threadIsListing(first.json)) { errors.push("thread: reply was not a comment listing (HTTP 200, unreadable body; signed out?)"); return; }
+  const post = first.json[0].data.children[0].data;
+  if (post.id !== postId) { errors.push("thread: reply is for post " + String(post.id).slice(0, 40) + ", not " + postId); return; }
+  st.read = true;
+  st.post = post;
+  const recorded = st.recorded;
+  const stubs = st.stubs;
+  const roots = new Set();
+  const queued = new Set();
+  const queue = [];
+  const enqueue = (kind, id) => { const k = kind + ":" + id; if (queued.has(k)) return; queued.add(k); queue.push({ kind, id }); stubs.found++; };
+  const walk = (lst, where, selfSubtree) => {
+    const ld = lst.data;
+    if (ld.after !== null && ld.after !== undefined) errors.push("thread: " + where + ": listing has more pages (after " + String(ld.after).slice(0, 40) + ")");
+    for (const ch of ld.children) {
+      if (!ch || typeof ch !== "object" || !ch.data || typeof ch.data !== "object") { errors.push("thread: " + where + ": child without data"); continue; }
+      const d = ch.data;
+      if (ch.kind === "t1") {
+        if (!threadIdOk(d.id)) { errors.push("thread: " + where + ": comment without a usable id"); continue; }
+        if (typeof d.created_utc !== "number" || !Number.isFinite(d.created_utc)) errors.push("thread: comment " + d.id + ": created_utc is not a number");
+        else if (!recorded.has(d.id)) recorded.set(d.id, d);
+        const rp = d.replies;
+        if (rp === "" || rp === null || rp === undefined) continue;
+        if (typeof rp === "object" && rp.data && typeof rp.data === "object" && Array.isArray(rp.data.children)) walk(rp, "replies of " + d.id, selfSubtree);
+        else errors.push("thread: comment " + d.id + ": unreadable replies");
+      } else if (ch.kind === "more") {
+        if (!Array.isArray(d.children)) { errors.push("thread: " + where + ": stub without a children list"); stubs.left++; continue; }
+        if (d.id === "_" && d.children.length) { errors.push("thread: " + where + ": continue stub with a children list"); stubs.left++; }
+        else if (d.id === "_" || !d.children.length) {
+          const pid = typeof d.parent_id === "string" ? d.parent_id : "";
+          if (!pid.startsWith("t1_")) { errors.push("thread: stub without a comment parent"); stubs.left++; }
+          else if (!threadIdOk(pid.slice(3))) { errors.push("thread: " + where + ": stub parent id not usable"); stubs.left++; }
+          else if (pid.slice(3) === selfSubtree) { errors.push("thread: subtree " + selfSubtree + ": still cut after its own follow-up"); stubs.left++; }
+          else enqueue("subtree", pid.slice(3));
+        } else {
+          for (const k of d.children) {
+            if (threadIdOk(k)) enqueue("comment", k);
+            else { errors.push("thread: " + where + ": stub child id not usable"); stubs.left++; }
+          }
+        }
+      } else {
+        errors.push("thread: " + where + ": unknown child kind " + String(ch.kind).slice(0, 20));
+      }
+    }
+  };
+  walk(first.json[1], "top", null);
+  const skippable = (q) => (q.kind === "comment" ? recorded.has(q.id) : roots.has(q.id));
+  let requests = 0;
+  let stop = null;
+  while (queue.length) {
+    if (skippable(queue[0])) { queue.shift(); stubs.found--; continue; }
+    if (requests >= maxFollow) { stop = "cap of " + maxFollow + " requests"; break; }
+    if (now() + 1000 > deadlineAt) { stop = "time budget of " + deadlineMs + " ms"; break; }
+    const q = queue.shift();
+    requests++;
+    let r = null;
+    let why = null;
+    try { r = await tget(threadPath(postId, q.id)); } catch (e) { why = "request failed: " + (e && e.message || e); }
+    if (!why && (!r || r.status !== 200)) why = "HTTP " + (r ? r.status : 0);
+    if (!why && !threadIsListing(r.json)) why = "reply was not a comment listing (HTTP 200, unreadable body)";
+    if (!why && r.json[0].data.children[0].data.id !== postId) why = "reply is for post " + String(r.json[0].data.children[0].data.id).slice(0, 40);
+    if (!why && !r.json[1].data.children.some((x) => x && x.kind === "t1" && x.data && x.data.id === q.id)) why = "comment not returned";
+    if (why) { errors.push("thread: subtree " + q.id + ": " + why); stubs.left++; continue; }
+    if (q.kind === "subtree") roots.add(q.id);
+    stubs.followed++;
+    walk(r.json[1], "subtree " + q.id, q.kind === "subtree" ? q.id : null);
+  }
+  if (stop) {
+    const rest = queue.filter((q) => !skippable(q));
+    stubs.found -= queue.length - rest.length;
+    if (rest.length) { stubs.left += rest.length; errors.push("thread: " + rest.length + " subtree reads not done (" + stop + ")"); }
+  }
+  if (!errors.length && typeof post.num_comments === "number" && Number.isFinite(post.num_comments) && recorded.size + 5 < post.num_comments * 0.8) errors.push("thread: only " + recorded.size + " of " + post.num_comments + " reported comments were read");
+};
+const threadFinish = (postId, c, st) => {
+  const post = st.post;
+  const recorded = st.recorded;
+  const sinceMs = c.sinceMs || 0;
+  const all = [];
+  for (const d of recorded.values()) {
+    const created = d.created_utc * 1000;
+    const edited = typeof d.edited === "number" && Number.isFinite(d.edited) && d.edited > 0 ? d.edited * 1000 : null;
+    const pid = typeof d.parent_id === "string" ? d.parent_id : "";
+    const author = typeof d.author === "string" && d.author ? d.author : "[deleted]";
+    all.push({ created, edited, c: { id: d.id, author, ts: new Date(created).toISOString(), editedTs: edited === null ? null : new Date(edited).toISOString(), parentId: pid.replace(/^t[0-9]_/, "") || null, parentAuthor: null, topLevel: pid.startsWith("t3_"), isMe: !!c.meName && author.toLowerCase() === String(c.meName).toLowerCase(), firstLine: threadFirstLine(d.body), body: typeof d.body === "string" ? d.body : "", permalink: typeof d.permalink === "string" && d.permalink ? "https://www.reddit.com" + d.permalink : null } });
+  }
+  for (const x of all) {
+    const p = x.c.topLevel || !x.c.parentId ? null : recorded.get(x.c.parentId);
+    x.c.parentAuthor = p ? (typeof p.author === "string" && p.author ? p.author : "[deleted]") : null;
+  }
+  const byId = (a, b) => (a.c.id < b.c.id ? -1 : a.c.id > b.c.id ? 1 : 0);
+  all.sort((a, b) => a.created - b.created || byId(a, b));
+  const applied = c.useState ? applyThreadState(c.prevState || null, all.map((x) => ({ id: x.c.id, ts: x.c.ts })), postId, c.fetchedAt || new Date().toISOString(), c.checkedMs) : null;
+  const state = applied ? applied.state : null;
+  const comments = [];
+  let newCount = 0, lateCount = 0, editedCount = 0;
+  for (const x of all) {
+    const firstSeenMs = state ? Date.parse(state.ids[x.c.id]) : x.created;
+    const kind = classifyThreadComment({ createdMs: x.created, editedMs: x.edited, firstSeenMs }, { sinceMs, checkedMs: c.checkedMs });
+    if (!kind) continue;
+    comments.push(Object.assign({ kind }, x.c));
+    if (kind === "new") newCount++;
+    else if (kind === "late") lateCount++;
+    else editedCount++;
+  }
+  const last = all.length ? all[all.length - 1] : null;
+  return { postId, sub: typeof post.subreddit === "string" && post.subreddit ? post.subreddit : null, read: true, complete: st.errors.length === 0, numComments: typeof post.num_comments === "number" && Number.isFinite(post.num_comments) ? post.num_comments : null, seen: all.length, since: sinceMs ? new Date(sinceMs).toISOString() : null, comments, newCount, lateCount, editedCount, newest: last ? { id: last.c.id, ts: last.c.ts, author: last.c.author } : null, stubs: st.stubs, seeded: !!(applied && applied.seeded), seedWindow: !!(applied && applied.seedWindow), state, errors: st.errors.map(oneLine) };
+};
+const readThread = async (tget, postId, ctx) => {
+  const c = ctx || {};
+  const st = { read: false, post: null, errors: [], recorded: new Map(), stubs: { found: 0, followed: 0, left: 0 } };
+  try {
+    await threadWalkAll(tget, postId, c, st);
+    if (!st.read) return threadNotRead(postId, st.errors);
+    return threadFinish(postId, c, st);
+  } catch (e) {
+    st.errors.push("thread: " + (e && e.message || e));
+    if (!st.read) return threadNotRead(postId, st.errors);
+    try { return threadFinish(postId, c, st); } catch (e2) { st.errors.push("thread: " + (e2 && e2.message || e2)); return Object.assign(threadNotRead(postId, st.errors), { read: true, since: c.sinceMs ? new Date(c.sinceMs).toISOString() : null }); }
+  }
+};
+const chatErrorsOf = (out) => out.errors.filter((e) => !(out.inboxErrors || []).includes(e) && !(out.threadErrors || []).includes(e));
 const chatComplete = (out) => !!out.me && !out.roomListFailed && out.unreadable.length === 0 && out.pendingChecked && chatErrorsOf(out).length === 0;
 const renderSummary = (out, ctx) => {
   const lines = [];
@@ -209,8 +440,8 @@ const renderSummary = (out, ctx) => {
   lines.push("Chat: " + out.chat.length + " rooms, " + active.length + " with new messages, newest event " + (newestChat || "n/a"));
   for (const r of active) {
     lines.push("");
-    lines.push("## Chat with " + (r.with.join(", ") || "(unknown)") + (r.group ? " (group)" : "") + "  [" + r.roomId + "]");
-    for (const m of r.messages) lines.push("- " + m.ts + "  " + m.sender + (m.isMe ? " (me)" : "") + ": " + m.body.replace(/\s+/g, " ").trim());
+    lines.push("## Chat with " + (r.with.map(oneLine).join(", ") || "(unknown)") + (r.group ? " (group)" : "") + "  [" + r.roomId + "]");
+    for (const m of r.messages) lines.push("- " + m.ts + "  " + oneLine(m.sender) + (m.isMe ? " (me)" : "") + ": " + oneLine(m.body));
   }
   lines.push("");
   let hdr = "## Awaiting reply (newest message is from the other party, regardless of the watermark): " + out.unanswered.length + " of " + out.chat.length + " rooms";
@@ -218,19 +449,44 @@ const renderSummary = (out, ctx) => {
   else if (out.roomListFailed) hdr += " — INCOMPLETE: room list could not be read";
   else if (out.unreadable.length) hdr += " — INCOMPLETE: " + out.unreadable.length + " of " + out.chat.length + " rooms could not be read (" + out.unreadable.map((x) => x.slice(0, 8)).join(", ") + ")";
   lines.push(hdr);
-  for (const u of out.unanswered) lines.push("- " + (u.with.join(", ") || u.counterpart) + (u.group ? " (group)" : "") + "  [" + u.roomId + "]  newest " + u.ts + " (" + u.ageHours + " h ago): " + u.body.replace(/\s+/g, " ").trim().slice(0, 200));
+  for (const u of out.unanswered) lines.push("- " + (u.with.map(oneLine).join(", ") || oneLine(u.counterpart)) + (u.group ? " (group)" : "") + "  [" + u.roomId + "]  newest " + u.ts + " (" + u.ageHours + " h ago): " + oneLine(u.body).slice(0, 200));
   lines.push("");
   if (!out.pendingChecked) lines.push("## Pending chat requests: NOT CHECKED (invite read failed; look at reddit.com/chat by eye)");
   else {
     lines.push("## Pending chat requests (invites, not joined or accepted): " + out.pending.length);
-    for (const p of out.pending) lines.push("- " + (p.inviter || "unknown") + "  [" + p.roomId + "]  invited " + (p.ts || "n/a") + (p.ageHours === null ? "" : " (" + p.ageHours + " h ago)") + (p.body ? ": " + p.body.replace(/\s+/g, " ").trim().slice(0, 200) : ""));
+    for (const p of out.pending) lines.push("- " + (p.inviter ? oneLine(p.inviter) : "unknown") + "  [" + p.roomId + "]  invited " + (p.ts || "n/a") + (p.ageHours === null ? "" : " (" + p.ageHours + " h ago)") + (p.body ? ": " + oneLine(p.body).slice(0, 200) : ""));
   }
   lines.push("");
   lines.push("Inbox (PMs, comment replies, mentions): " + out.inbox.length + " new, newest " + (newestInbox || "n/a") + ((out.inboxErrors || []).length ? " — NOT READ" : ""));
-  for (const i of out.inbox) lines.push("- " + i.ts + "  " + i.kind + " from u/" + i.author + (i.subreddit ? " in r/" + i.subreddit : "") + (i.subject ? " — " + i.subject : "") + (i.permalink ? " — " + i.permalink : "") + "\n  " + i.body.replace(/\s+/g, " ").trim().slice(0, 400));
+  for (const i of out.inbox) lines.push("- " + i.ts + "  " + i.kind + " from u/" + oneLine(i.author) + (i.subreddit ? " in r/" + oneLine(i.subreddit) : "") + (i.subject ? " — " + oneLine(i.subject) : "") + (i.permalink ? " — " + oneLine(i.permalink) : "") + "\n  " + oneLine(i.body).slice(0, 400));
+  if (out.thread) {
+    const t = out.thread;
+    lines.push("");
+    if (!t.read) {
+      lines.push("## Thread " + t.postId + ": NOT READ");
+      lines.push("Thread watermark: HOLD (not read)");
+    } else {
+      let th = "## Thread " + t.postId + (t.sub ? " (r/" + oneLine(t.sub) + ")" : "") + ": " + t.newCount + " new" + (t.since ? ", " + (t.lateCount || 0) + " late, " + t.editedCount + " edited since " + t.since : " — full read") + " — " + t.seen + " comments read (" + (t.numComments == null ? "n/a" : t.numComments) + " reported)";
+      const left = (t.stubs && t.stubs.left) || 0;
+      if (!t.complete) th += " — INCOMPLETE: " + (left ? left + " subtree reads not done" : "parts of the thread were unreadable, see Thread problem");
+      lines.push(th);
+      if (t.seedWindow) lines.push("Thread note: seen-list rebuilt; comments posted in the 14 days before the last processed read are listed as late once");
+      for (const c of t.comments) {
+        const where = c.topLevel ? "top-level" : "reply to " + oneLine(c.parentId) + (c.parentAuthor ? " u/" + oneLine(c.parentAuthor) : "");
+        const tag = c.kind === "edited" && c.editedTs ? " (edited " + c.editedTs + ")" : c.kind === "late" ? " (late: posted before the watermark, first seen now)" : "";
+        lines.push("- " + c.ts + "  u/" + oneLine(c.author) + (c.isMe ? " (me)" : "") + "  [" + oneLine(c.id) + "]  " + where + tag + ": " + oneLine(c.firstLine));
+        if (c.permalink) lines.push("  " + oneLine(c.permalink));
+        const full = oneLine(c.body || "");
+        if (full !== c.firstLine) lines.push("  text: " + (full.length > 1500 ? full.slice(0, 1500) + " … (cut, " + full.length + " chars)" : full));
+      }
+      if (!t.complete) lines.push("Thread watermark: HOLD (incomplete read)");
+      else lines.push("Thread newest comment: " + (t.newest ? oneLine(t.newest.id) + " " + t.newest.ts + " u/" + oneLine(t.newest.author) : "none"));
+    }
+  }
   const chatErrs = chatErrorsOf(out);
   if (chatErrs.length) { lines.push(""); lines.push("Errors: " + chatErrs.join(" | ")); }
   if ((out.inboxErrors || []).length) { lines.push(""); lines.push("Inbox problem: " + out.inboxErrors.join(" | ")); }
+  if ((out.threadErrors || []).length) { lines.push(""); lines.push("Thread problem: " + out.threadErrors.map(oneLine).join(" | ")); }
   lines.push("");
   lines.push("Newest event overall: " + (out.newest || "n/a"));
   return lines.join("\n");
@@ -299,6 +555,71 @@ try {
   const msg = "inbox: " + (e && e.message || e);
   out.errors.push(msg);
   out.inboxErrors.push(msg);
+}
+
+// Thread read (only with CFG.thread): GET-only, same-origin from the chat page. Never changes the exit code.
+if (CFG.thread) {
+  out.thread = null;
+  out.threadErrors = [];
+  try {
+    const leftMs = typeof CFG.timeout === "number" && CFG.timeout > 0 ? CFG.timeout * 1000 - (Date.now() - runStartMs) - 15000 : 60000;
+    let tr;
+    if (leftMs < 25000) {
+      tr = threadNotRead(CFG.thread, ["thread: skipped, " + Math.max(0, Math.floor((leftMs + 15000) / 1000)) + " s left before the run's time limit"]);
+    } else {
+      const deadlineMs = Math.min(60000, leftMs);
+      const deadlineAt = Date.now() + deadlineMs;
+      const threadMs = CFG.threadTimeoutMs || 20000;
+      const race = (p, ms, what) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error(what + " timed out after " + ms + " ms")), ms); Promise.resolve(p).then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); });
+      const tget = async (path) => {
+        const ms = Math.max(1, Math.min(threadMs, deadlineAt - Date.now()));
+        const ev = page.evaluate("(async () => { const r = await fetch(" + JSON.stringify(path) + ", {credentials: \"include\"}); return r.status + \"\\n\" + (await r.text()); })()");
+        const txt = String(await race(ev, ms, "thread read"));
+        const nl = txt.indexOf("\n");
+        const body = nl < 0 ? txt : txt.slice(nl + 1);
+        const status = nl < 0 ? 0 : Number(txt.slice(0, nl));
+        let j = null;
+        try { j = JSON.parse(body); } catch (e) {}
+        return { status, json: j, text: body.slice(0, 200) };
+      };
+      let threadMe = null;
+      try { threadMe = out.me ? (nameCache[out.me] || await race(displayName(out.me), Math.max(1, Math.min(8000, deadlineAt - Date.now())), "name lookup")) : null; } catch (e) { threadMe = null; }
+      if (threadMe && String(threadMe).startsWith("@")) threadMe = null;
+      const stateErrs = [];
+      let prevState = null;
+      if (CFG.threadState) {
+        let rawState = null;
+        try { rawState = await fs.readFile(CFG.threadState, "utf8"); } catch (e) { if (!(e && e.code === "ENOENT")) stateErrs.push("thread: seen-list unreadable, rebuilt (" + (e && e.message || e) + ")"); }
+        if (rawState !== null) {
+          try {
+            const ps = JSON.parse(rawState);
+            if (!ps || typeof ps !== "object" || Array.isArray(ps) || typeof ps.postId !== "string" || !ps.ids || typeof ps.ids !== "object" || Array.isArray(ps.ids)) throw new Error("not a seen-list object");
+            prevState = ps;
+          } catch (e) { stateErrs.push("thread: seen-list unreadable, rebuilt (" + (e && e.message || e) + ")"); }
+        }
+      }
+      tr = await readThread(tget, CFG.thread, { sinceMs: threadSinceMs, checkedMs: threadCheckedMs === null ? undefined : threadCheckedMs, meName: threadMe, deadlineMs, deadlineAt, useState: !!CFG.threadState, prevState, fetchedAt: out.fetchedAt });
+      if (CFG.threadState && tr.read && tr.state) {
+        const tmp = CFG.threadState + ".tmp-" + Date.now();
+        try { await fs.writeFile(tmp, JSON.stringify(tr.state, null, 2) + "\n"); await fs.rename(tmp, CFG.threadState); }
+        catch (e) { stateErrs.push("thread: seen-list not saved (" + (e && e.message || e) + ")"); try { await fs.unlink(tmp); } catch (e2) {} }
+      }
+      tr = threadWithErrors(tr, stateErrs);
+    }
+    for (const e of tr.errors) { out.errors.push(e); out.threadErrors.push(e); }
+    const tshow = Object.assign({}, tr);
+    delete tshow.errors;
+    delete tshow.state;
+    out.thread = tshow;
+    await L("thread seen=" + tr.seen + " new=" + tr.newCount + " late=" + (tr.lateCount || 0) + " complete=" + tr.complete);
+  } catch (e) {
+    const msg = oneLine("thread: " + (e && e.message || e));
+    out.errors.push(msg);
+    out.threadErrors.push(msg);
+    const nr = threadNotRead(CFG.thread);
+    delete nr.errors;
+    out.thread = nr;
+  }
 }
 
 const newestChat = out.chat.map((r) => r.newest && r.newest.ts).filter(Boolean).sort().pop() || null;

@@ -170,7 +170,8 @@
       "env": {
         "PLAYER_BAR_PROBE": "1",
         "PLAYER_NATIVE_PROBE": "1",
-        "PLAYER_SMOKE_URL": "{server}/test-long.mkv"
+        "PLAYER_SMOKE_URL": "{server}/test-long.mkv",
+        "PLAYER_SMOKE_ASS_URL": "{server}/test.ass"
       },
       "expect_skip": {
         "testMpvLoadingOverlay": "needs test-long.ts beside the smoke file (recipe in NativePlayerParityUITests.mpvFixtureRecipe); never built (2026-11-17)",
@@ -214,6 +215,9 @@
     },
     {
       "id": "ClearCacheSettingsUITests"
+    },
+    {
+      "id": "SubtitleStyleSettingsUITests"
     },
     {
       "id": "SyncLineUITests",

@@ -361,3 +361,53 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [fix(player): restore ASS styling and sizing (#2698)](https://github.com/NuvioMedia/NuvioMobile/pull/2698) @Laskco  
 > - [fix(player): addon subtitles load when Nuvio's server is unreachable and auto-select when addons are slow (#2734)](https://github.com/NuvioMedia/NuvioMobile/pull/2734) @DavidVamaiotu  
 > 
+
+## 1.1.0-beta.5 — 2026-12-04
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.5
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.5-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - [feat(calendar): add episode calendar (#2889)](https://github.com/NuvioMedia/NuvioMobile/pull/2889) @tapframe  
+> - [feat(calendar): port the TV calendar fixes and CW premieres (#2893)](https://github.com/NuvioMedia/NuvioMobile/pull/2893) @skoruppa  
+> - [i18n: add French strings for still watching and addon order (#2882)](https://github.com/NuvioMedia/NuvioMobile/pull/2882) @SK-Gits  
+> - [i18n(vi): update latest Vietnamese strings (#2879)](https://github.com/NuvioMedia/NuvioMobile/pull/2879) @blueocean2308  
+> - [l10n: localize library sections and player labels (#2546)](https://github.com/NuvioMedia/NuvioMobile/pull/2546) @WhiteGiso  
+> - [fix(player): retry playback requests with non-browser UA on 428/403 (#2813)](https://github.com/NuvioMedia/NuvioMobile/pull/2813) @halibiram  
+> - [Cancel add-on refreshes safely on profile change (#2876)](https://github.com/NuvioMedia/NuvioMobile/pull/2876) @DAnaeto  
+> - [Link Connected Services to the current FAQ (#2875)](https://github.com/NuvioMedia/NuvioMobile/pull/2875) @DAnaeto  
+> - [fix(ci): match the screenshots heading the PR template check expects (#2874)](https://github.com/NuvioMedia/NuvioMobile/pull/2874) @skoruppa  
+> - 228e1fab fix(subtitles): show device languages in the subtitle language list @tapframe  
+> - 8da8f4fd refactor(subtitles): remove unused tap action from empty rail @tapframe  
+> - [Restore immersive playback after closing Android player dialogs (#2867)](https://github.com/NuvioMedia/NuvioMobile/pull/2867) @DAnaeto  
+> - [Preserve TMDB person IDs on addon cast cards (#2864)](https://github.com/NuvioMedia/NuvioMobile/pull/2864) @DAnaeto  
+> - [i18n(pt-BR): consolidated pt-BR catalog from the fork (#2860)](https://github.com/NuvioMedia/NuvioMobile/pull/2860) @jhojhocraazy  
+> - 617997e5 update compose @tapframe  
+> - 5321f065 feat(settings): add gold app icon for supporters @tapframe  
+> - 36b768c9 fix(profiles): apply the picked profile theme on tap @tapframe  
+> - [feat(home): follow addons order and drag to reorder addons (#2851)](https://github.com/NuvioMedia/NuvioMobile/pull/2851) @skoruppa  
+> - [Restore the original backdrop in Continue Watching manual playback (#2866)](https://github.com/NuvioMedia/NuvioMobile/pull/2866) @DAnaeto  
+> - [Fix iOS download retry when HTTP 416 includes a response body (#2854)](https://github.com/NuvioMedia/NuvioMobile/pull/2854) @DAnaeto  
+> - [Preserve subtitles embedded in addon stream responses (#2863)](https://github.com/NuvioMedia/NuvioMobile/pull/2863) @DAnaeto  
+> - [i18n(it): translate missing Italian strings (#2850)](https://github.com/NuvioMedia/NuvioMobile/pull/2850) @WhiteGiso  
+> - [feat(player): add "Are you still watching?" prompt for auto-play (#2206)](https://github.com/NuvioMedia/NuvioMobile/pull/2206) @kvnshroom  
+> - [fix(subtitles): keep "show only preferred languages" from hiding every subtitle (#2849)](https://github.com/NuvioMedia/NuvioMobile/pull/2849) @skoruppa  
+> - [i18n(vi): add usenet strings and update strings.xml (#2845)](https://github.com/NuvioMedia/NuvioMobile/pull/2845) @blueocean2308  
+> - [i18n: add French strings for Usenet and night mode, apply corrections (#2816)](https://github.com/NuvioMedia/NuvioMobile/pull/2816) @SK-Gits  
+> - [feat(addons): send Nuvio client identity (#2837)](https://github.com/NuvioMedia/NuvioMobile/pull/2837) @WhiteGiso  
+> - [fix(player): follow the addon order for addon subtitles and keep the panel at the top (#2835)](https://github.com/NuvioMedia/NuvioMobile/pull/2835) @skoruppa  
+> - [feat(streams): auto-play streams that are nuvio:// links (#2825)](https://github.com/NuvioMedia/NuvioMobile/pull/2825) @stefanosiano  
+> - [Update Hungarian translations (#2819)](https://github.com/NuvioMedia/NuvioMobile/pull/2819) @emgeje  
+> - [feat(player): play ClearKey DRM streams from add-on keys (Android and iOS) (#2802)](https://github.com/NuvioMedia/NuvioMobile/pull/2802) @WhiteGiso  
+> - [fix(player): pick an addon subtitle that arrives after playback starts (#2676)](https://github.com/NuvioMedia/NuvioMobile/pull/2676) @sergihrs  
+> - [perf(player): precompute language regex, alias sort, and label map (#2785)](https://github.com/NuvioMedia/NuvioMobile/pull/2785) @Niklaus1911  
+> - [perf(streams): read byte units with stringResource in the size badge (#2786)](https://github.com/NuvioMedia/NuvioMobile/pull/2786) @Niklaus1911  
+> - [Update Hebrew Strings to Beta 1.1.0 (3) (#2770)](https://github.com/NuvioMedia/NuvioMobile/pull/2770) @uHleaf  
+> - [fix(ios): scope screen brightness to the inline player (#2775)](https://github.com/NuvioMedia/NuvioMobile/pull/2775) @WhiteGiso  
+> - [fix(tests): let iosSimulatorArm64Test compile (#2769)](https://github.com/NuvioMedia/NuvioMobile/pull/2769) @WhiteGiso  
+> - [i18n (pt-PT): Translation improvements and adding missing stringhs and files for Portuguese - Portugal language (#2690)](https://github.com/NuvioMedia/NuvioMobile/pull/2690) @affcosta7  
+> - [fix(watch-progress): don't sync 0/0 progress for completions without a duration (#2480)](https://github.com/NuvioMedia/NuvioMobile/pull/2480) @zuko726  
+> 

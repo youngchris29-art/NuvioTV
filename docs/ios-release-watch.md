@@ -411,3 +411,43 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [i18n (pt-PT): Translation improvements and adding missing stringhs and files for Portuguese - Portugal language (#2690)](https://github.com/NuvioMedia/NuvioMobile/pull/2690) @affcosta7  
 > - [fix(watch-progress): don't sync 0/0 progress for completions without a duration (#2480)](https://github.com/NuvioMedia/NuvioMobile/pull/2480) @zuko726  
 > 
+
+## 1.1.0-beta.6 — 2026-12-07
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.6
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.6-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - [i18n: add French strings for premieres and trailers (#2938)](https://github.com/NuvioMedia/NuvioMobile/pull/2938) @SK-Gits  
+> - 2c7b813d use the compose calendar icons in the ios nav bar @tapframe  
+> - [Update Hungarian translation (calendar, still watching, addon order) (#2910)](https://github.com/NuvioMedia/NuvioMobile/pull/2910) @emgeje  
+> - b280b484 fix(ios): keep landscape content clear of the dynamic island @tapframe  
+> - cf4d2bd4 fix(calendar): move the ios view toggle into the nav bar @tapframe  
+> - [fix(debrid): stop false "link expired" on hint miss (#2915)](https://github.com/NuvioMedia/NuvioMobile/pull/2915) @rjshrjndrn  
+> - [i18n(vi): update latest Vietnamese strings (#2918)](https://github.com/NuvioMedia/NuvioMobile/pull/2918) @blueocean2308  
+> - e728f4e9 fix(calendar): keep pinned dates below the ios nav bar @tapframe  
+> - c6e378b5 feat(calendar): add compact landscape layout for phones @tapframe  
+> - d5e0e58a feat(calendar): add landscape and tablet layout @tapframe  
+> - [fix(extractor): update media3 extractor for empty out-of-band tx3g cue fix (#2932)](https://github.com/NuvioMedia/NuvioMobile/pull/2932) @halibiram  
+> - [i18n: align French punctuation and add calendar strings (#2909)](https://github.com/NuvioMedia/NuvioMobile/pull/2909) @SK-Gits  
+> - [Add missing Slovak translations (#2931)](https://github.com/NuvioMedia/NuvioMobile/pull/2931) @mmsw91  
+> - [feat(trailers): play addon trailer streams with direct urls (#2771)](https://github.com/NuvioMedia/NuvioMobile/pull/2771) @skoruppa  
+> - [fix(player): preload next episode sources before the post-credits skip button (#2928)](https://github.com/NuvioMedia/NuvioMobile/pull/2928) @skoruppa  
+> - [fix(reorder): keep the dragged row in place when rows collapse (#2927)](https://github.com/NuvioMedia/NuvioMobile/pull/2927) @skoruppa  
+> - [fix(premieres): tighten premiere matching and add a premieres setting (#2926)](https://github.com/NuvioMedia/NuvioMobile/pull/2926) @skoruppa  
+> - [fix: fall back to lower-priority meta addons when series metadata lacks episodes (#2925)](https://github.com/NuvioMedia/NuvioMobile/pull/2925) @mvanhorn  
+> - [fix(i18n): add the missing Italian Calendar and settings strings (#2912)](https://github.com/NuvioMedia/NuvioMobile/pull/2912) @WhiteGiso  
+> - [fix(android): prevent Arabic tab label clipping in the floating navigation bar (#2911)](https://github.com/NuvioMedia/NuvioMobile/pull/2911) @i7xre  
+> - [fix(usenet): sync result ordering and same-name series checks with NuvioTV (#2916)](https://github.com/NuvioMedia/NuvioMobile/pull/2916) @kernexshadow  
+> - [Update the Usenet engine to replace NNTP connections a provider cut (#2880)](https://github.com/NuvioMedia/NuvioMobile/pull/2880) @kernexshadow  
+> - [fix(player): resume MDBList and Simkl movies on the stream's duration (#2902)](https://github.com/NuvioMedia/NuvioMobile/pull/2902) @kernexshadow  
+> - [fix(addons): send the Nuvio identity on iOS (#2906)](https://github.com/NuvioMedia/NuvioMobile/pull/2906) @WhiteGiso  
+> - [i18n(tr): complete Turkish translations for all resource files (#2898)](https://github.com/NuvioMedia/NuvioMobile/pull/2898) @halibiram  
+> - [i18n(el): sync the Greek locale with 1.1.0-beta.5 (Usenet, audio sync, calendar, night mode, still watching) (#2897)](https://github.com/NuvioMedia/NuvioMobile/pull/2897) @nosvasedis  
+> - [fix(player): resume inline video when the app returns before picture in picture starts (#2895)](https://github.com/NuvioMedia/NuvioMobile/pull/2895) @ram130  
+> - [fix(player): fill the half-open Duo play tile like the brightness and volume tiles (#2892)](https://github.com/NuvioMedia/NuvioMobile/pull/2892) @ram130  
+> - [Set brightness on the screen the player window is on (fix for iPhone Duo) (#2890)](https://github.com/NuvioMedia/NuvioMobile/pull/2890) @ram130  
+> 

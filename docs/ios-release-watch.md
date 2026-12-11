@@ -451,3 +451,18 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [fix(player): fill the half-open Duo play tile like the brightness and volume tiles (#2892)](https://github.com/NuvioMedia/NuvioMobile/pull/2892) @ram130  
 > - [Set brightness on the screen the player window is on (fix for iPhone Duo) (#2890)](https://github.com/NuvioMedia/NuvioMobile/pull/2890) @ram130  
 > 
+
+## 1.1.0-beta.7 — 2026-12-10
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.7
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.7-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - 33564e2a fix(ios): move the floating header library button to the native toolbar @tapframe  
+> - [fix(downloads): download media server streams from the server's original file (#2944)](https://github.com/NuvioMedia/NuvioMobile/pull/2944) @skoruppa  
+> - [feat(home): mark poster cards that are in the library (#2940)](https://github.com/NuvioMedia/NuvioMobile/pull/2940) @skoruppa  
+> - [Built-in Usenet on iOS Full (#2872)](https://github.com/NuvioMedia/NuvioMobile/pull/2872) @kernexshadow  
+> 

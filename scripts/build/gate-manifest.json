@@ -60,6 +60,7 @@
     },
     "notes": {
       "test-long.mkv": "23 min HEVC smoke file, 1380.021 s by ffprobe (hence PLAYER_SMOKE_DURATION_SEC=1380)",
+      "box-grey.mkv": "S5-fix F1: flat 0x808080, 25 min, embedded SRT BOX SRT (default) and ASS BOX ASS; recipe in docs/research/upstream-and-issues-2026-12-05/s5-fix-f1-fixture/make-box-grey.sh; kept in the clone's iosApp/build/smoke",
       "chapters-named.mkv": "test-long.mkv with named chapters, kept in the submodule's iosApp/build/smoke",
       "aether-long.mkv / aether-chapters.mkv / aether-subs.mkv / aether-sidecar.vtt": "Aether fixtures, kept in ~/Claude/Projects/aether-spike-fixtures",
       "smoke-sync.srt": "generated: 300 cues, one every 2 s over the first 10 minutes (SyncLineUITests header)"
@@ -147,7 +148,8 @@
       "id": "PlayerPanelCloseUITests",
       "env": {
         "PLAYER_BAR_PROBE": "1",
-        "PLAYER_SMOKE_URL": "{server}/test-long.mkv"
+        "PLAYER_SMOKE_URL": "{server}/test-long.mkv",
+        "PLAYER_SMOKE_SUB_URL": "{server}/smoke-sync.srt"
       }
     },
     {
@@ -171,7 +173,9 @@
         "PLAYER_BAR_PROBE": "1",
         "PLAYER_NATIVE_PROBE": "1",
         "PLAYER_SMOKE_URL": "{server}/test-long.mkv",
-        "PLAYER_SMOKE_ASS_URL": "{server}/test.ass"
+        "PLAYER_SMOKE_ASS_URL": "{server}/test.ass",
+        "PLAYER_SMOKE_SUB_URL": "{server}/smoke-sync.srt",
+        "PLAYER_SMOKE_BOX_URL": "{server}/box-grey.mkv"
       },
       "expect_skip": {
         "testMpvLoadingOverlay": "needs test-long.ts beside the smoke file (recipe in NativePlayerParityUITests.mpvFixtureRecipe); never built (2026-11-17)",
@@ -217,7 +221,22 @@
       "id": "ClearCacheSettingsUITests"
     },
     {
+      "id": "FixtureSizeRestoreDecisionTests"
+    },
+    {
       "id": "SubtitleStyleSettingsUITests"
+    },
+    {
+      "id": "SubtitleStyleUITests",
+      "env": {
+        "PLAYER_BAR_PROBE": "1",
+        "PLAYER_SMOKE_URL": "{server}/test-long.mkv",
+        "PLAYER_SMOKE_SUB_URL": "{server}/smoke-sync.srt",
+        "PLAYER_SMOKE_DURATION_SEC": "1380",
+        "AETHER_SMOKE_SUBS_URL": "{server}/aether-subs.mkv",
+        "PLAYER_SMOKE_ASS_URL": "{server}/test.ass",
+        "PLAYER_SMOKE_BOX_URL": "{server}/box-grey.mkv"
+      }
     },
     {
       "id": "SyncLineUITests",

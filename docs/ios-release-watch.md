@@ -466,3 +466,48 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [feat(home): mark poster cards that are in the library (#2940)](https://github.com/NuvioMedia/NuvioMobile/pull/2940) @skoruppa  
 > - [Built-in Usenet on iOS Full (#2872)](https://github.com/NuvioMedia/NuvioMobile/pull/2872) @kernexshadow  
 > 
+
+## 1.1.0-beta.8 — 2026-12-13
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.8
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.8-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - a44d11fc feat(app): add animated splash screen @tapframe  
+> - [Download torrent streams for offline playback (#2945)](https://github.com/NuvioMedia/NuvioMobile/pull/2945) @skoruppa  
+> - [i18n(pt-BR): consolidated pt-BR catalog from the fork (#2999)](https://github.com/NuvioMedia/NuvioMobile/pull/2999) @jhojhocraazy  
+> - [i18n(vi): update latest Vietnamese strings (#3001)](https://github.com/NuvioMedia/NuvioMobile/pull/3001) @blueocean2308  
+> - [i18n: add French strings for catalogs and last profile (#2997)](https://github.com/NuvioMedia/NuvioMobile/pull/2997) @SK-Gits  
+> - [Update Hungarian translation (catalogs settings, remember last profile) (#2996)](https://github.com/NuvioMedia/NuvioMobile/pull/2996) @emgeje  
+> - [fix(streams): match badge filters with the system regex engine on iOS (#2993)](https://github.com/NuvioMedia/NuvioMobile/pull/2993) @kernexshadow  
+> - [fix(streams): show addon results before badge matching finishes (#2992)](https://github.com/NuvioMedia/NuvioMobile/pull/2992) @kernexshadow  
+> - [i18n(pt-BR): consolidated pt-BR catalog from the fork (#2980)](https://github.com/NuvioMedia/NuvioMobile/pull/2980) @jhojhocraazy  
+> - [fix(ios): update MPVKit for live DASH playback (#2983)](https://github.com/NuvioMedia/NuvioMobile/pull/2983) @WhiteGiso  
+> - [fix(library): library badge on Simkl dropped titles and inside the library (#2973)](https://github.com/NuvioMedia/NuvioMobile/pull/2973) @skoruppa  
+> - [feat(settings): move catalogs and collections to Content & Discovery (#2979)](https://github.com/NuvioMedia/NuvioMobile/pull/2979) @skoruppa  
+> - [fix(home): use short air-date badge on Continue Watching poster cards (#2978)](https://github.com/NuvioMedia/NuvioMobile/pull/2978) @Alr67  
+> - [l10n(ar): shorten profile tab label (#2977)](https://github.com/NuvioMedia/NuvioMobile/pull/2977) @i7xre  
+> - b727960d raise ios release timeout @tapframe  
+> - [fix(subtitles): correct RTL BiDi rendering, visual-order repair, and built-in track sessions (#2949)](https://github.com/NuvioMedia/NuvioMobile/pull/2949) @halibiram  
+> - [i18n(vi): update strings.xml and strings_usenet.xml (#2970)](https://github.com/NuvioMedia/NuvioMobile/pull/2970) @blueocean2308  
+> - [fix(player): resume without showing the first frame on Android (#2968)](https://github.com/NuvioMedia/NuvioMobile/pull/2968) @skoruppa  
+> - [fix(details): preserve Back when reopening the current movie (#2967)](https://github.com/NuvioMedia/NuvioMobile/pull/2967) @DAnaeto  
+> - [fix(profiles): remember the last profile when it is locked (#2966)](https://github.com/NuvioMedia/NuvioMobile/pull/2966) @mvanhorn  
+> - [fix(autosync): don't reject exact-match subtitles on dense MKVs without cue durations (#2960)](https://github.com/NuvioMedia/NuvioMobile/pull/2960) @DavidVamaiotu  
+> - [i18n: add French strings for library badge and Usenet license (#2959)](https://github.com/NuvioMedia/NuvioMobile/pull/2959) @SK-Gits  
+> - [Update Hungarian translation (library badge, iOS Usenet license) (#2958)](https://github.com/NuvioMedia/NuvioMobile/pull/2958) @emgeje  
+> - [i18n(zh): Update Traditional Chinese Transcription (#2957)](https://github.com/NuvioMedia/NuvioMobile/pull/2957) @raymondlo88  
+> - [Make episodic behaviour consistent across content types (#2952)](https://github.com/NuvioMedia/NuvioMobile/pull/2952) @stefanosiano  
+> - [fix(player): ignore outro timestamps that start after the end of the file (#2947)](https://github.com/NuvioMedia/NuvioMobile/pull/2947) @skoruppa  
+> - [Use the font's line height in text subtitles (#2946)](https://github.com/NuvioMedia/NuvioMobile/pull/2946) @skoruppa  
+> - [perf(subtitles): bump nuvio-libass to v0.0.17 (#2943)](https://github.com/NuvioMedia/NuvioMobile/pull/2943) @skoruppa  
+> - [Focus the tapped Next Up episode in Details (#2886)](https://github.com/NuvioMedia/NuvioMobile/pull/2886) @DAnaeto  
+> - [fix(details): load episode ratings straight from SeriesGraph (#2884)](https://github.com/NuvioMedia/NuvioMobile/pull/2884) @skoruppa  
+> - [Prevent primary profile overwrite after a failed profile read (#2856)](https://github.com/NuvioMedia/NuvioMobile/pull/2856) @DAnaeto  
+> - [Prevent incomplete resumed iOS downloads from completing (#2855)](https://github.com/NuvioMedia/NuvioMobile/pull/2855) @DAnaeto  
+> - [fix(sync): push setting changes that land in storage after their state (#2838)](https://github.com/NuvioMedia/NuvioMobile/pull/2838) @skoruppa  
+> - [fix(details): keep RTL synopsis toggle in bounds with both arrows (#2087)](https://github.com/NuvioMedia/NuvioMobile/pull/2087) @muzii9  
+> 

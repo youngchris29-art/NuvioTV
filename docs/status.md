@@ -79,7 +79,13 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
   4. `release-beta.sh --dry-run`, then `--skip-build --tag tvos-v0.3.0-beta.29 --prev-tag tvos-v0.3.0-beta.28 --changelog <stripped notes>`.
   5. `gh release edit --notes-file notes-list-free.md` on both repos.
 - **Read back:** body equal to the list-free notes on both; not a draft; Latest on both; asset `NuvioTV.ipa` 44,144,375 B (+110 KB on beta.28). Logs: `docs/research/pr-6-7-review-2026-12-14/cut-beta29/`.
-- **NOT SENT:** Reddit block and comment, tester DMs (not drafted yet).
+- **SENT 2026-12-15 06:22–06:23Z on Christian's card "Send all four" (01:21 EST):**
+  - GitHub #37 reply https://github.com/youngchris29-art/NuvioTV/issues/37#issuecomment-7725785718 (jamierc; the issue stays open for vertical position, font weight, outline thickness).
+  - GitHub #40 reply https://github.com/youngchris29-art/NuvioTV/issues/40#issuecomment-7725786796 (locx; corrects the 12-12 "Aether doesn't read the caption style").
+  - Reddit 1wtmutc block swapped (exact, 4 images kept).
+  - Reddit comment t1_19u5b4r8vtaps (read back equal after 20 s, not removed).
+  - Scripts and logs: `~/Library/Logs/NuvioDM/beta29-*`.
+- **No tester DMs owed** (checked status, public promises and tracker items since 12-01).
 - **Open:** #7 waits on the author's two fixes and a PGS fixture; the #6 description is still stale (asked in the reply).
 
 ## beta.28 RELEASED 2026-12-11T22:15Z (public; build 155, `aff95c7c3` = `47783824f` + bump, tag `tvos-v0.3.0-beta.28`, both repos Latest)

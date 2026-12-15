@@ -14,7 +14,10 @@ BUNDLE="${NUVIOTV_BUNDLE:-com.youngchris29.NuvioTV}"
 want="${TEST_PROFILE_INDEX:-3}"
 fail() { echo "PREFLIGHT REFUSED: $*"; exit 1; }
 
-xcrun devicectl device info details --device "$ATV_UDID" 2>/dev/null | grep -q "Tunnel IP" || fail "devicectl tunnel down (wait ~20 s and retry)"
+# Read the whole answer before matching: with pipefail, `devicectl | grep -q` fails with 141 when
+# grep exits at its first match and devicectl is still writing (seen 2026-12-15, tunnel up, refused).
+tunnel_info="$(xcrun devicectl device info details --device "$ATV_UDID" 2>/dev/null || true)"
+grep -q "Tunnel IP" <<<"$tunnel_info" || fail "devicectl tunnel down (wait ~20 s and retry)"
 pid="$(xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /NuvioTV\.app\/NuvioTV$/ {print $1}')"
 [[ -n "$pid" ]] || fail "$BUNDLE is not running"
 [[ -f "$CONF/console.pid" && -f "$CONF/console.pid.path" ]] || fail "no console stream (console.sh start)"

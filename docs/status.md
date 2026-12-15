@@ -13,6 +13,17 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Aether fork pin LANDED 2026-12-15 (`tvos-shared-extraction` `5d9a81ad78`, outer `a24d0b4`, NOT cut)
+
+- **Why:** Xcode updated itself to 27.3 on 2026-12-15 08:26 and the tvOS SDK now marks `MTLFXSpatialScalerDescriptor` as tvOS 27.2+. AetherEngine 7.71.2 guards it with 27.1, so every device build failed (simulator builds were unaffected).
+- **Carries:** `iosApp/NuvioAether/Package.swift` and the workspace `Package.resolved` point at `youngchris29-art/AetherEngine`, revision `276200a96a` (7.71.2 plus four availability guards raised to tvOS 27.2, nothing else). No app code, no new setting.
+- **Gates:** simulator Debug and Release, NuvioTVTests 4,779 / 0 failures, Debug and Release device builds, Codex CLEAN, box row PASS in Test 2 on tvOS 27.3 (Aether playback; three Dolby Vision remuxes also played on Aether). Not run on the pin alone: the Kotlin trio and the UI legs. The app has no upscaling setting, so the changed MetalFX code was never executed.
+- **On whose word:** Christian on 2026-12-15: "Fork pin now", "Run the box pass", "Land the pin".
+- **Drop the fork** when the engine is bumped past 7.83.0 (upstream removed MetalFX in 7.83.0).
+- **Same day, comms:** three follow-ups sent on "send 3-5" (GitHub Discussion #24, Reddit replies to marcomez18 and Plus_Common_8478); the #35 and dclimaxb drafts are held.
+- **Rig:** `scripts/device/preflight.sh` refused a healthy box (a `pipefail` pipe into `grep -q`); fixed. The profile picker on the Living Room box is now Test3 (PRIMARY) / Chris / Test 2 / KT.
+- Record: `docs/batch-open-reports-2026-12-15.md` (local).
+
 ## mpv subtitle header fix LANDED 2026-12-14 (`tvos-shared-extraction` `d867b47b03`, NOT cut)
 
 - **Carries (Swift only, 8 commits on Stage 2):**

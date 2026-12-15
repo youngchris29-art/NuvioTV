@@ -65,6 +65,23 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 
 - Gate and decisions: see `docs/batch-upstream-ports-2026-12-13.md`.
 
+## beta.29 RELEASED 2026-12-15T06:16Z (public; build 156, `2801c8e6a8` = `c62aa64bd1` + bump, tag `tvos-v0.3.0-beta.29`, both repos Latest)
+
+- **Carries:** everything landed since beta.28:
+  - PR #6, Use Apple TV caption style (new setting, Settings › Player › Experimental Engine, default Off, this Apple TV only; credit Zucchiniii);
+  - the mpv subtitle header fix;
+  - upstream ports Stages 1 and 2 (PIN pad at launch, preload before a credits skip, Nuvio User-Agent, debrid filename ranking, outro past the end of the file).
+- **On whose word:** Christian, card 2026-12-15 01:02 EST: "All three: send, README, cut".
+- **Done in order:**
+  1. Reply on PR #7 (https://github.com/youngchris29-art/NuvioMobile/pull/7#issuecomment-7725340182, read back equal).
+  2. README `ccf4e13`.
+  3. Bump `2801c8e6a8`, pointer `a72f652`.
+  4. `release-beta.sh --dry-run`, then `--skip-build --tag tvos-v0.3.0-beta.29 --prev-tag tvos-v0.3.0-beta.28 --changelog <stripped notes>`.
+  5. `gh release edit --notes-file notes-list-free.md` on both repos.
+- **Read back:** body equal to the list-free notes on both; not a draft; Latest on both; asset `NuvioTV.ipa` 44,144,375 B (+110 KB on beta.28). Logs: `docs/research/pr-6-7-review-2026-12-14/cut-beta29/`.
+- **NOT SENT:** Reddit block and comment, tester DMs (not drafted yet).
+- **Open:** #7 waits on the author's two fixes and a PGS fixture; the #6 description is still stale (asked in the reply).
+
 ## beta.28 RELEASED 2026-12-11T22:15Z (public; build 155, `aff95c7c3` = `47783824f` + bump, tag `tvos-v0.3.0-beta.28`, both repos Latest)
 
 - **Carries:** everything landed since beta.27: the in-player Subtitle Style view on all three players, Size in 29 steps, Background in 10 % steps, the subtitle format badge, the Apple player subtitle fix (Stage 5); the preferred-languages fix (Stage 1); the cast filmography change (Stage 2). No new setting; two changed settings named with their defaults (Settings › Subtitles & Audio › Size = Medium, 100 %; Background = Off). Outer `3b9d84c` (README line) and `ca30d3f` (pointer). No new README screenshot: the Sintel clip used for the 11-17 shots is no longer on the Mac.

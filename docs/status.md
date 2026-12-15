@@ -13,17 +13,81 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
-## Subtitle style (#37), Stage 5 LANDED 2026-12-11 (`tvos-shared-extraction` `47783824f`, outer `7be3396`, NOT cut)
+## mpv subtitle header fix LANDED 2026-12-14 (`tvos-shared-extraction` `d867b47b03`, NOT cut)
+
+- **Carries (Swift only, 8 commits on Stage 2):**
+  - On mpv, a stream's request headers no longer reach subtitle files on other servers. When the stream has headers, the app downloads each subtitle file itself, one playback at a time. Each download has its own cookie jar and a size and time budget.
+  - Aether follows the same same-origin rule (`SidecarHeaderScope`); the engine already did this.
+  - The Apple player never sent stream headers to subtitle servers.
+  - No new setting.
+- **On whose word:** Christian on 2026-12-14:
+  - H "Start it now";
+  - N "One more round, then build";
+  - O "Build it";
+  - P "Fix both, one more round";
+  - Q "Log them, run the gate";
+  - box pass "Run it now";
+  - "Land it".
+- **Review and gates:**
+  - Codex design review: 3 rounds. Codex code review: 7 rounds.
+  - Round 7 left two edge cases, logged and not fixed on Q (best-effort). Both are listed under Known limits.
+  - Full gate on FA87, 14:54 to 18:21: green.
+    - The only failure was the Kotlin Simkl install-bump flake, which passed 3/3 on a rerun.
+    - NuvioTVTests and all UI legs passed.
+- **Box pass (Living Room, Test 2, 18:50 to 19:03):** 4/4 PASS.
+  - mpv, subtitle on another server: shown, and the server got no stream header.
+  - mpv, subtitle on the stream's own server: shown.
+  - Switching the subtitle and leaving the player: no request after leaving.
+  - Aether, subtitle on another server: no header.
+  - Settings diff: none.
+- **Known limits (best-effort):**
+  - Subtitle files already loaded into mpv count against the 256 MiB per-playback budget until a reconnect or leaving the player.
+  - The per-download cookie jar ignores a cookie's Path on one server.
+- **Not verified on the box:** a live reconnect (tests only).
+- **Release-notes line owed at the next cut:** "On mpv, a stream's login headers no longer reach subtitle files on other servers." No new setting.
+- **Batch doc:** `docs/batch-mpv-sidecar-headers-2026-12-14.md`.
+- **Clones:** `NuvioMobile-aether-headers` was deleted after landing.
+
+## Upstream ports 2026-12-13, Stage 2 LANDED 2026-12-14 ~11:22 EST (`tvos-shared-extraction` `dd0f2edb20`, outer `daebdcd`, NOT cut)
+
+- Details, the 9f PIN box row, the skipped 6a row and every decision are in `docs/batch-upstream-ports-2026-12-13.md`.
+- Release notes owe:
+  - the startup PIN behaviour;
+  - the preload ahead of a credits skip (default on);
+  - "Resume from N %" on percent-only rows.
+- No new setting.
+- Not verified for the cut: the 6a post-credits preload on a real title. It needs MDBList off on Test 2, or a test MDBList account.
+- Stages 3 and 4 were not buildable after two design rounds and moved to their own batches.
+- The badge regex was dropped from this batch on Christian's answer (12-14 12:50 EST).
+- `~/Claude/Projects/NuvioMobile-ports-1213` is KEPT. Its parked branches move to the ownership batch: `claude/ports-1213-s2b` and `claude/ports-1213-s2-with7`. It also holds `claude/ports-1213-s4-regex`.
+- **Cut plan (Christian, 12-14 13:06 EST):** one beta carries Stages 1 and 2 plus the mpv header fix. Nothing is cut, tagged or sent until he says cut.
+
+## Upstream ports 2026-12-13, Stage 1 LANDED 2026-12-13 ~21:27 EST (`tvos-shared-extraction` `0536c08bc0`, outer `73fed59`, NOT cut)
+
+- Gate and decisions: see `docs/batch-upstream-ports-2026-12-13.md`.
+
+## beta.28 RELEASED 2026-12-11T22:15Z (public; build 155, `aff95c7c3` = `47783824f` + bump, tag `tvos-v0.3.0-beta.28`, both repos Latest)
+
+- **Carries:** everything landed since beta.27: the in-player Subtitle Style view on all three players, Size in 29 steps, Background in 10 % steps, the subtitle format badge, the Apple player subtitle fix (Stage 5); the preferred-languages fix (Stage 1); the cast filmography change (Stage 2). No new setting; two changed settings named with their defaults (Settings › Subtitles & Audio › Size = Medium, 100 %; Background = Off). Outer `3b9d84c` (README line) and `ca30d3f` (pointer). No new README screenshot: the Sintel clip used for the 11-17 shots is no longer on the Mac.
+- **On whose word:** Christian, 2026-12-11: "Skip it" (the by-eye check on the experimental engine), "Cut beta.28", then "Publish" after reading the notes.
+- **Notes:** published 22:14Z and 22:15Z on `youngchris29-art/NuvioMobile` and `youngchris29-art/NuvioTV`; the generated commit list (65 lines) was replaced within the half minute with the list-free notes (`docs/research/upstream-and-issues-2026-12-05/cut-beta28/notes-list-free.md`), read back equal on both. Source: `docs/comms-beta28-release-notes-2026-12-11.md` (5/5, cleansed).
+- **IPA:** 44,034,351 B (+186 KB on beta.27), stamped `tvos-v0.3.0-beta.28` / `aff95c7c`; dry run and publish logs in `docs/research/upstream-and-issues-2026-12-05/cut-beta28/`.
+- **SENT 2026-12-11 22:17Z to 22:18Z on Christian's "Send all three":** #37 follow-up (https://github.com/youngchris29-art/NuvioTV/issues/37#issuecomment-7636706636, read back equal; the issue stays open for vertical position, font weight and outline thickness); Reddit block swap and comment t1_19tzcukyh6xz5 (body read back exact, 4 images kept, comment equal and not removed). Logs and scripts in `~/Library/Logs/NuvioDM/beta28-*`.
+- **NOT SENT:** tester DMs.
+- **Box, same day before the cut (Living Room, Test 2, Release build of `47783824f`):** the Apple player caption-style rows passed by hand (default style, a custom style that allows Video Override, a change with the sheet open); Christian reported Siri Remote swipes and VoiceOver in the sheet fine.
+- **Not verified at cut:** dropped frames by eye on the experimental engine at 4K with the Style view open (skipped on Christian's word); VobSub and DVB badges on a real file; an add-on SRT with the Style view on mpv and Aether; the new strings in de, es, fr, it, vi. Open question: what play/pause should do with the Apple player's Style sheet open (the log shows no play event there).
+
+## Subtitle style (#37), Stage 5 LANDED 2026-12-11 (`tvos-shared-extraction` `47783824f`, outer `7be3396`; cut in beta.28)
 
 - **Carries (Swift and `shared/` Kotlin, 58 commits, 81 files):** an in-player Subtitle Style view on all three players (Size, colour, Background, Bold, Outline, Reset to Default); Size in 29 steps from 67 % to 222 % and Background as Off then 10 % to 100 %, applied while playing; a subtitle format badge on the subtitle rows (ASS, PGS, VobSub, DVB); on the Apple player a side-loaded subtitle that cannot be converted no longer fails the item (it shows nothing instead). Fix round after the 12-09 box pass: mpv draws the Background as one box per caption with the outline kept; on the Apple player the tvOS caption style decides the background, so the row is dimmed and reads "Set by Apple TV" and Reset leaves the stored Background alone; Up and Down move one row everywhere in the Style view.
 - **Not in it:** Styled Subtitle Size (ASS) is parked (decision AQ; commits on `claude/s5-w3b` in the side clone). #39 and #38 went back to the ownership batch on 12-05.
 - **On whose word:** "Land first" (Christian, 2026-12-11), after the fix-round box re-check; the by-hand Apple player rows moved to before the cut.
 - **Review and gates:** Codex CLEAN at round 5 of the fix round on `b2d12749d2..47783824fd`. Full gate on the fixture sim 03:59 to 07:11 on 12-11: Kotlin 7,682 / 0, Debug and Release sim builds, NuvioTVTests 4,651 / 0 (6 expected skips), 30 UI entries with 27 PASS and the 2 manifest baselines; `StageStripUITests/testS09_InRowMorphAfterRest` skipped once (a timing skip outside this range) and the class passed 17 / 0 on a rerun at 07:22. Box re-check 12-11 on the Living Room box in Test 2, Release build of the landed tip: every rig row PASS (Aether, mpv, Apple player, German label).
-- **Not verified (by hand, before any cut):** the Apple player with the tvOS caption style changed (Default; a custom style that allows Video Override, the only proof of the app-drawn box there; a change with the sheet open); VoiceOver on the dimmed row; Siri Remote swipes in the Style view; dropped frames by eye on the experimental engine at 4K. 10 % Background with Outline on was not measured separately on mpv.
+- **Not verified at landing (the caption-style rows, swipes and VoiceOver were done by hand on 12-11 before the cut; see the beta.28 entry):** the Apple player with the tvOS caption style changed (Default; a custom style that allows Video Override, the only proof of the app-drawn box there; a change with the sheet open); VoiceOver on the dimmed row; Siri Remote swipes in the Style view; dropped frames by eye on the experimental engine at 4K. 10 % Background with Outline on was not measured separately on mpv.
 - **Release-notes lines owed at the next cut:** the Style view and where to find it; Settings › Subtitles & Audio › Size = Medium (100 %), now 29 steps; Settings › Subtitles & Audio › Background = Off, now Off then 10 % steps; the format badge; the Apple player note. No new setting.
 - **Left as is:** the side clone `~/Claude/Projects/NuvioMobile-ports-issues-1205` and its sim clone are kept (parked branches). Batch doc: `docs/batch-upstream-and-issues-2026-12-05.md`.
 
-## Upstream ports, Stage 2 LANDED 2026-12-05 (`tvos-shared-extraction` `2a0c65020`, outer `8b12c46`, NOT cut)
+## Upstream ports, Stage 2 LANDED 2026-12-05 (`tvos-shared-extraction` `2a0c65020`, outer `8b12c46`; cut in beta.28)
 
 - **Carries (`shared/` Kotlin only, no Swift change, no new setting):** a cast member's filmography no longer lists talk-show guest spots; hosts (by credit) and regulars (10 or more episodes, the fork's addition after review) stay (`86a7c5ca9e` + `2a0c65020d`, upstream `547972efd`); a test pins that guests and signed-out users are not eligible for the add-on push (`c3c4574d81`, upstream `c72103eca`, test only).
 - **On whose word:** the plan approval of 2026-12-05 (decision B, land when green for stages 1 to 3). Removed from the stage under the 30-minute rule, listed in the batch doc for override: add-on subtitle label as the row title (AI, next batch), episode ratings order (AH, dead code in fork builds: no ratings service is configured), the bingeGroup badge match (AJ, patch held in `docs/research/upstream-and-issues-2026-12-05/held-bingegroup-badge/`).
@@ -32,7 +96,7 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - **Release-notes line owed at the next cut:** the filmography change. No new setting.
 - **Next:** Stage 5 (#37 subtitle style): the Apple player subtitle fix, the shared rules, the Settings rows with live apply and the in-player groundwork are written and reviewed in a side clone, tests owed; it lands only on Christian's word. Batch doc: `docs/batch-upstream-and-issues-2026-12-05.md`.
 
-## Upstream ports, Stage 1 LANDED 2026-12-05 (`tvos-shared-extraction` `ff4da3f67`, outer `8fbbfb4`, NOT cut)
+## Upstream ports, Stage 1 LANDED 2026-12-05 (`tvos-shared-extraction` `ff4da3f67`, outer `8fbbfb4`; cut in beta.28)
 
 - **Carries (three upstream ports, `shared/` and `composeApp` Kotlin only, no Swift change, no new setting):** add-on cast keeps its TMDB ids through duplicate entries (`76c5e79c7`, upstream `4305a84a8`); the player's language regex, alias order and label map are computed once (`159e14a44`, upstream `2f1336879`); "Show only preferred languages" does nothing when no preferred language is set, instead of hiding every add-on subtitle on all three players (`ff4da3f67`, first half of upstream `6a84ee48c`).
 - **On whose word:** the plan approval of 2026-12-05 ("Approve as recommended"; decision B, land when green for stages 1 to 3). Dropped from the stage on Christian's answers: add-on stream subtitles, the debrid `&` port (decision AB, "Take it out") and the unknown-language half of the preferred-languages port (decision AC, "Narrow it"); patches kept in `docs/research/upstream-and-issues-2026-12-05/held-*/` for the next batch.

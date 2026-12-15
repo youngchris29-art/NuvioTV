@@ -2,14 +2,14 @@
 
 Overwritten by the `nuvio-upstream-check` scheduled task on every run. The dated reports it also writes (`docs/upstream-port-plan-YYYY-MM-DD.md`, `docs/nuviotv-android-upstream-port-plan-YYYY-MM-DD.md`) stay local and are gitignored; this file is the only tracked record and carries the baselines the next run starts from.
 
-- **Run:** 2026-12-14
-- **NuvioMobile baseline** (`NuvioMedia/NuvioMobile` `cmp-rewrite`): `6ae08514ce` — dated report `docs/upstream-port-plan-2026-12-14.md`
-- **NuvioTV Android baseline** (`NuvioMedia/NuvioTV` `dev`): `9c7a9f2db6` — dated report `docs/nuviotv-android-upstream-port-plan-2026-12-14.md`
+- **Run:** 2026-12-15
+- **NuvioMobile baseline** (`NuvioMedia/NuvioMobile` `cmp-rewrite`): `6ae08514ce` — dated report `docs/upstream-port-plan-2026-12-15.md`
+- **NuvioTV Android baseline** (`NuvioMedia/NuvioTV` `dev`): `491acc5530` — dated report `docs/nuviotv-android-upstream-port-plan-2026-12-15.md`
 
-## NuvioMobile — 2026-12-14
+## NuvioMobile — 2026-12-15
 
-Upstream `NuvioMedia/NuvioMobile` (`cmp-rewrite`): `7607ac0b0a` -> `6ae08514ce`. 3 non-merge commits, none in `shared/`. **New baseline: `6ae08514ce`.** No ports: opt-in remember-brightness setting (`e10c7efed6`, no tvOS brightness), per-density rating logos (`fe8a16033f`, Compose resources), issue triage CI (`95733ceef2`). Open items from 2026-12-13 carry forward (primary-profile overwrite guard, setting-change push ordering, SeriesGraph ratings, iOS system-regex badge filters, deferred stream badges spec). Details: `docs/upstream-port-plan-2026-12-14.md`.
+Upstream `NuvioMedia/NuvioMobile` (`cmp-rewrite`) has not moved: baseline stays `6ae08514ce`. No new ports. Open items from 2026-12-13/14 carry forward (primary-profile overwrite guard, setting-change push ordering, SeriesGraph ratings, iOS system-regex badge filters, deferred stream badges spec). Details: `docs/upstream-port-plan-2026-12-15.md`.
 
-## NuvioTV Android — 2026-12-14
+## NuvioTV Android — 2026-12-15
 
-Upstream `NuvioMedia/NuvioTV` (`dev`): `8cee08ad9` -> `9c7a9f2db6`. 40 non-merge commits. **New baseline: `9c7a9f2db6`.** Worth reading: the watched-series badge profile-isolation rewrite (`WatchedSeriesStateHolder`, `SeriesWatchedBadgeSync`, `MetaDetailsViewModel`; M, checklist for the parked ownership batch, one structural decision) and the hero slide-down on trailer start (`64d9a12b02`; S). Simkl first-sync/retry/debounce fixes apply only if the Simkl port lands. Skips: auto subtitle/audio sync, i18n. Earlier carry-forward items remain open. Details: `docs/nuviotv-android-upstream-port-plan-2026-12-14.md`.
+Upstream `NuvioMedia/NuvioTV` (`dev`): `9c7a9f2db6` -> `491acc5530`. 11 non-merge commits. **New baseline: `491acc5530`.** Only conditional items: content-derived imported subtitle font ids (`123a1f77a8`, cross-app id format `custom-<uuid v8>`; port only if the fork imports custom fonts, XS-S) and the hero-actions fade no longer clipping the focused Play button (`91b058e6cd`; verify `DetailCinematicHero.swift` on device). Skips: Modern row first-card focus, sidebar slide-out, Slovak/French strings. Earlier carry-forward items remain open (watched-series badge isolation, hero slide-down on trailer start, Simkl fixes). Details: `docs/nuviotv-android-upstream-port-plan-2026-12-15.md`.

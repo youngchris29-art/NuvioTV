@@ -186,6 +186,13 @@ if [[ "$FROM" != upload ]]; then
   wait "$XPID"; XCODE_EXIT=$?
   grep -E '\*\* BUILD (SUCCEEDED|FAILED) \*\*|error:' "$BUILD_LOG" | tail -4
   [[ "$XCODE_EXIT" == 0 ]] && grep -q '\*\* BUILD SUCCEEDED \*\*' "$BUILD_LOG" || fail "xcodebuild exit $XCODE_EXIT; see $BUILD_LOG"
+  # The product must link the package versions the tip records. A Package.resolved that differs after
+  # the build means xcodebuild resolved again (2026-12-15: a side clone picked LibTrueHD 3.2.1 against
+  # a file pinned at 3.2.0), so the product holds versions no gate or device pass ran. Stop before packaging.
+  RESOLVED="iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+  [[ -f "$SUB/$RESOLVED" ]] || fail "no $RESOLVED in the submodule"
+  git -C "$SUB" diff --quiet -- "$RESOLVED" \
+    || fail "the Release build changed $RESOLVED: the product links package versions the tip does not record (git -C NuvioMobile diff -- $RESOLVED)"
   E=$((SECONDS - T0)); step build ok "$((E / 60))m $((E % 60))s"
 else
   step build skip "reusing the built product"

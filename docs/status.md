@@ -53,8 +53,7 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - Details, the 9f PIN box row, the skipped 6a row and every decision are in `docs/batch-upstream-ports-2026-12-13.md`.
 - Release notes owe:
   - the startup PIN behaviour;
-  - the preload ahead of a credits skip (default on);
-  - "Resume from N %" on percent-only rows.
+  - the preload ahead of a credits skip (no switch of its own; runs only with Settings › Player › Next Episode › Preload Next Episode Sources on, default Off);
 - No new setting.
 - Not verified for the cut: the 6a post-credits preload on a real title. It needs MDBList off on Test 2, or a test MDBList account.
 - Stages 3 and 4 were not buildable after two design rounds and moved to their own batches.
@@ -684,6 +683,16 @@ The outer repo was reduced to code and build inputs: `docs/` is gitignored excep
 **beta.19-rc9 CUT 2026-10-19:** build 141 `2baa390f`, tag `tvos-v0.3.0-beta.19-rc9`, outer pointer `73918d4`, litterbox `6ukggu` (72 h), 29,826,428 B. Carries Batches H, I, J, K and UX-16 over rc8. Cut by `scripts/cut-rc.sh` in one run (build 6 m 16 s). New setting: Home Screen › Synopsis Length (Standard, Classic only). DM SENT 2026-10-19T16:05:00.060Z (`docs/comms-dm-drafts-2026-10-19-beta19-rc9.md`); Steven's verdict now owed on rc9 (covers rc8).
 
 ## Upstream sync status (auto-checked daily against NuvioMedia/NuvioMobile)
+
+### 2026-12-15: PR #6 (Use Apple TV caption style) LANDED, NOT cut
+- Merged at c62aa64bd1: a `--no-ff` merge of the contributor's b32141915e onto d867b47b03, tree bfee2fc7, pushed as gated. GitHub shows #6 merged with the author credited. #7 is untouched and waits for its two fixes.
+- New setting: Settings › Player › Experimental Engine › "Use Apple TV caption style", default Off, this Apple TV only.
+- Codex on #6 alone: 0 P1 / 0 P2 / 1 P3, logged for the author. With the option on, a leading U+00A0 (ASS `\h`) is trimmed (AetherSubtitleStyle.swift:267).
+- Gate (`docs/research/pr-6-7-review-2026-12-14/gate-pr6/`): green apart from BatchAHomeReturnUITests/testBatchC_ClassicFolderPopThenUp_InScroll, a launch-marker timeout that reran 3/3 PASS.
+- Box pass, Test 2, 12-15 00:34–00:55: 4/4 PASS (Off = app style; On = tvOS style; tvOS style change while playing; Style view greyed with its message).
+  - Restored: tvOS caption style "Transparent Background" (set to Large Text for row 3); the app setting is back Off (diff shows absent → False, same value).
+  - Cleanup: a 25-minute test clip wrote "MPV Smoke" to Test 2 Continue Watching; removed on the box. A tracker write is unconfirmed (log overwritten).
+- Harness note: `-player.aetherSystemCaptionStyle YES` as a launch argument left the player's menus unreachable by the remote; turning it on in Settings works. Not a user path.
 
 ### NuvioTV (Android TV) check 2026-10-17
 

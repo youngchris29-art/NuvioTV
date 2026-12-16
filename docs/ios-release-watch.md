@@ -511,3 +511,34 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [fix(sync): push setting changes that land in storage after their state (#2838)](https://github.com/NuvioMedia/NuvioMobile/pull/2838) @skoruppa  
 > - [fix(details): keep RTL synopsis toggle in bounds with both arrows (#2087)](https://github.com/NuvioMedia/NuvioMobile/pull/2087) @muzii9  
 > 
+
+## 1.1.0-beta.9 — 2026-12-16
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.9
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.9-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - f60d4fe29 fix(app): play the splash animation with every theme @skoruppa  
+> - [fix(player): match the skip button to TV (#3041)](https://github.com/NuvioMedia/NuvioMobile/pull/3041) @skoruppa  
+> - [fix(android): restore the transparent status bar after the splash screen exits (#3046)](https://github.com/NuvioMedia/NuvioMobile/pull/3046) @skoruppa  
+> - aaceeca8f fix(watching): preserve resume when watched completion is behind resume position @ofers  
+> - [feat(simkl): Simkl rewatches with TV parity (builds on #1881) (#2844)](https://github.com/NuvioMedia/NuvioMobile/pull/2844) @skoruppa  
+> - [i18n(pt-BR): consolidated pt-BR catalog from the fork (#3035)](https://github.com/NuvioMedia/NuvioMobile/pull/3035) @jhojhocraazy  
+> - [fix(subtitles): load external ASS subtitles into libass without reloading the video (#3043)](https://github.com/NuvioMedia/NuvioMobile/pull/3043) @skoruppa  
+> - [fix(subtitles): keep imported font selected across devices (#3039)](https://github.com/NuvioMedia/NuvioMobile/pull/3039) @WhiteGiso  
+> - [Rebuild Trakt sync on the snapshot engine (#2961)](https://github.com/NuvioMedia/NuvioMobile/pull/2961) @skoruppa  
+> - [i18n: add French strings for torrents, profile creation and brightness (#3008)](https://github.com/NuvioMedia/NuvioMobile/pull/3008) @SK-Gits  
+> - [i18n(vi): update latest Vietnamese strings (#3028)](https://github.com/NuvioMedia/NuvioMobile/pull/3028) @blueocean2308  
+> - [i18n(ru): complete and unify Russian localization (#3025)](https://github.com/NuvioMedia/NuvioMobile/pull/3025) @sloopsargyle  
+> - [Update Hungarian translation (remember brightness, profile creation, torrent downloads) (#3022)](https://github.com/NuvioMedia/NuvioMobile/pull/3022) @emgeje  
+> - [feat(library): add library statuses (#3021)](https://github.com/NuvioMedia/NuvioMobile/pull/3021) @tapframe  
+> - [perf(audio-sync): huge improvement to speech-activity reliability (#3009)](https://github.com/NuvioMedia/NuvioMobile/pull/3009) @DavidVamaiotu  
+> - 95733ceef fix(issues): label reports and ask for crash logs before closing @tapframe  
+> - fe8a16033 fix(ratings): size provider logos for each screen density @tapframe  
+> - e10c7efed feat(player): add an opt-in setting to remember brightness @tapframe  
+> - [feat(mdblist): allow reordering external rating providers (#3007)](https://github.com/NuvioMedia/NuvioMobile/pull/3007) @halibiram  
+> - [feat(formatting): optionally format built-in Usenet and media server results with the stream templates (#2963)](https://github.com/NuvioMedia/NuvioMobile/pull/2963) @kernexshadow  
+> 

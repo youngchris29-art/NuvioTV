@@ -13,6 +13,18 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Ownership wave O1a LANDED 2026-12-17 (`tvos-shared-extraction` `36b050e5f3`, outer `d9bedd1`, NOT cut)
+
+- **What:** the first watch-progress ownership wave. Progress files are stamped with the account and profile they belong to, and a file that doesn't match is set aside instead of loaded. Writes are admitted only for the active owner. Trakt, Simkl and MDBList sign-ins are guarded so a profile switch can't load another profile's sign-in. 51 commits on top of `5d9a81ad78`. No new setting.
+- **Gates:** Codex rounds 1 to 8 plus Opus delta reviews, review closed 2026-12-16. Kotlin trio 4,144 / 3,862 / 454. NuvioTVTests 4,800, 0 failures. Full FA87 UI gate green 2026-12-17 (four single failures under machine load each passed 3 of 3 alone). Production 3,589 of the 3,590 ceiling.
+- **Box pass r8 (2026-12-17, Test 2 and Test3, accepted):** upgrade from the landed build kept all 46 Test 2 entries and stamped the file; Chris's file never changed; no file set aside; MDBList stayed connected across switches; watched marks stayed in the profile they were made in. Judged on the files and screens: the console mirror doesn't pass `[WatchState]` lines.
+- **Not verified, with owners:** held, reload, cross-profile drop and adopt events as log lines, plus U3's credential lines (O3: add `[WatchState]` to the debug console mirror); a list removal across a switch (needs a list a test MDBList account owns); a completion still in flight when a switch lands (JVM tests only); Library with the same saved title in two profiles; O1a on Simkl on a device (Christian, test Simkl account). Full list in the batch doc.
+- **Box:** left on the landed-before build `5d9a81ad` with Test 2 as the stored profile. The O1a tip is not installed; that waits for Christian.
+- **Real writes during the pass:** MDBList only (three short Jurassic World plays; Top Gun: Maverick, Unabomber and Clayface marked watched; Clayface was a stray press, Christian: "Leave it"). No Trakt writes, nothing in Chris.
+- **On whose word:** Christian's plan approval of 2026-12-15, "land when green"; box pass on "yes, start the box pass".
+- **Next:** O1s and O1b continue in `~/Claude/Projects/NuvioMobile-ownership` (kept; it holds the gate bundles).
+- Record: `docs/batch-open-reports-2026-12-15.md` (local).
+
 ## Aether fork pin LANDED 2026-12-15 (`tvos-shared-extraction` `5d9a81ad78`, outer `a24d0b4`, NOT cut)
 
 - **Why:** Xcode updated itself to 27.3 on 2026-12-15 08:26 and the tvOS SDK now marks `MTLFXSpatialScalerDescriptor` as tvOS 27.2+. AetherEngine 7.71.2 guards it with 27.1, so every device build failed (simulator builds were unaffected).

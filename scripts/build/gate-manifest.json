@@ -276,6 +276,11 @@
       "timeout_s": 600
     },
     {
+      "id": "ProfileSessionUITests",
+      "timeout_s": 1500,
+      "note": "O1s (landed e2b67b6fae, 2026-12-17): run as a whole class, never single methods; testA first and testZ last set up and restore the fixture (the theme leg puts FA87's own theme back)"
+    },
+    {
       "id": "BatchARailProfileUITests",
       "timeout_s": 600
     },

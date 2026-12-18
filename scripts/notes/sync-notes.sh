@@ -55,6 +55,9 @@ write_exclude() {
 /device-rig-2026-10-15.md
 /ios-release-watch.md
 /design/
+# Xcode test result bundles: their diagnostics are .txt and .json, hundreds of thousands of lines a
+# gate, and repacking them took 14 GB of swap on 2026-12-17. Keep bundles out of docs/ anyway.
+*.xcresult/
 # Obsidian per-device state
 /.obsidian/workspace*.json
 /.obsidian/cache

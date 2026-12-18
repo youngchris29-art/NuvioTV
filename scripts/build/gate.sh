@@ -4,7 +4,10 @@
 #   scripts/build/gate.sh --repo <clone or submodule> --sim <udid> --out <log dir> [options]
 #
 # Steps, in order (each one runs under scripts/build/with-lock.sh and logs to its own file in --out):
-#   kotlin     ./gradlew :shared:jvmTest :shared:tvosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
+#   kotlin     one `./gradlew <task>` per manifest task, one after another (:shared:jvmTest, then
+#              :shared:tvosSimulatorArm64Test, then :composeApp:iosSimulatorArm64Test), each leg taking the
+#              build lock on its own; a failed leg stops the rest; all output in kotlin.log (decision BI,
+#              2026-12-16: the 8 GB Mac panicked under the joint invocation)
 #              (counts come from the XML reports, not the console)
 #   debug      Debug simulator build   (scheme NuvioTV, iosApp/build/DerivedData)
 #   release    Release simulator build (same)
@@ -369,7 +372,7 @@ def kotlin_counts(repo, reports_dir, since):
     d = os.path.join(repo, reports_dir)
     total = failed = skipped = fresh = 0
     bad, skips = [], []
-    files = sorted(glob.glob(os.path.join(d, "*.xml")))
+    files = sorted(glob.glob(os.path.join(d, "**", "*.xml"), recursive=True))  # O1a: jvmTest/isolated too
     for x in files:
         try:
             root = ET.parse(x).getroot()
@@ -484,20 +487,27 @@ class Gate:
             self.kill(proc)
 
     # ---- one locked, logged command
-    def run_locked(self, step_id, argv, log_name, timeout_s, env_extra=None):
+    def run_locked(self, step_id, argv, log_name, timeout_s, env_extra=None, append=False, banner=None):
         """Runs argv under with-lock.sh in the repo. -> (rc, wall_s, lock_wait_s, timed_out).
+        append=True adds to the log instead of truncating it (later legs of a multi-leg step); banner is a
+        separator line written first, before the command header.
         While --hold-lock holds the build lock for the UI steps the command runs bare: the lock is a
         flock owned by the holder process, and a second with-lock.sh would wait on it for ever."""
         log_path = os.path.join(self.out, log_name)
         held = self.build_holder is not None or (self.dry and self.dry_holding)
         full = list(argv) if held else [WITH_LOCK] + argv
         if self.dry:
+            if banner:
+                print("  # " + banner)
             print("  " + quote_cmd(full, env_extra, self.repo, log_path))
             return 0, 0.0, 0.0, False
         self.check_disk(step_id)
         env = dict(self.base_env)
         env.update(env_extra or {})
-        logf = open(log_path, "w", encoding="utf-8")
+        log_start = os.path.getsize(log_path) if (append and os.path.exists(log_path)) else 0
+        logf = open(log_path, "a" if append else "w", encoding="utf-8")
+        if banner:
+            logf.write("\n===== %s =====\n" % banner)
         logf.write("# %s\n" % quote_cmd(full, env_extra, self.repo))
         logf.flush()
         t0 = time.time()
@@ -511,6 +521,7 @@ class Gate:
                 now = time.time()
                 if waiting is not False:
                     with open(log_path, encoding="utf-8", errors="replace") as f:
+                        f.seek(log_start)  # bytes: log_start is a file size; this run's part only
                         head = f.read(4096)
                     got = LOCK_GOT_RE.search(head)
                     if got:
@@ -788,12 +799,28 @@ class Gate:
         k = self.manifest.get("kotlin", {})
         tasks = k.get("tasks", [])
         t0 = time.time()
-        rc, wall, lock_wait, timed_out = self.run_locked(
-            "kotlin", ["./gradlew"] + [t["task"] for t in tasks], "kotlin.log", k.get("timeout_s", 5400))
+        # One gradle invocation per manifest task, in manifest order, each through run_locked (so each leg
+        # takes the build lock on its own). All legs share kotlin.log (leg 2+ append, each behind a banner).
+        # timeout_s applies PER LEG (it is measured from the lock being acquired, as before). A leg that
+        # fails or times out stops the step; the later legs do not run. wall and lock_wait are sums over
+        # the legs that ran.
+        rc, wall, lock_wait, timed_out = 0, 0.0, 0.0, False
+        ran, not_ran = [], []
+        for i, t in enumerate(tasks):
+            if rc != 0 or timed_out:
+                not_ran.append(t)
+                continue
+            lrc, lwall, llock, ltimed = self.run_locked(
+                "kotlin", ["./gradlew", t["task"]], "kotlin.log", k.get("timeout_s", 5400),
+                append=i > 0, banner="kotlin leg %d/%d: %s" % (i + 1, len(tasks), t["task"]))
+            ran.append(t)
+            rc, timed_out = lrc, ltimed
+            wall += lwall
+            lock_wait += llock
         if self.dry:
             return
         notes, total, failed, skipped, bad, skips, stale = [], 0, 0, 0, [], [], []
-        for t in tasks:
+        for t in ran:
             c = kotlin_counts(self.repo, t["reports"], t0)
             total += c["total"]; failed += c["failed"]; skipped += c["skipped"]
             bad += ["%s %s" % (t["task"], b) for b in c["bad"]]
@@ -806,6 +833,8 @@ class Gate:
         note = " / ".join(notes)
         if stale:
             note += "; " + "; ".join(stale)
+        if not_ran:
+            note += "; " + "; ".join("%s not run (an earlier leg failed)" % t["task"] for t in not_ran)
         if lock_wait:
             note += "; lock wait " + hms(lock_wait)
         allowed = int(k.get("expected_skipped", 0))

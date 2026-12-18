@@ -13,6 +13,19 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Ownership wave O1s LANDED 2026-12-17 (`tvos-shared-extraction` `e2b67b6fae`, outer `2da871e`, NOT cut)
+
+- **What:** one session per entered profile. A `ProfileSession` is admitted by one pure decision when a profile is entered, starts before the main screen mounts and ends before it unmounts; every per-profile object that outlives the main screen (theme, poster style, card depth, watched badges, add-on health, Top Shelf, Home) belongs to the session or drops late deliveries. A published frame whose profile is not the session's ends the session before any screen sees it. A switch lands on Home with Settings back at its root; a profile replaced while entered leaves to the picker. Two Kotlin fixes: refused publications are held as an owed set and drained (K1), and each progress tracker's rows carry a version in the same assignment (K2). Top Shelf is emptied at each session end and refilled on entry (decision CB). 9 commits on top of `36b050e5f3`, 473 production lines (ceiling 550). **No new setting**, nothing for the release notes' settings list.
+- **Gates:** spec through three Codex design rounds; code review Codex round 1 (one P2, fixed) and round 2 CLEAN; the one later commit changes UI test code only. Full FA87 gate PASS on `e2b67b6fae`: Kotlin 8,511 (4,185 / 3,872 / 454), NuvioTVTests 4,841 with 6 expected skips, every UI leg green, `ProfileSessionUITests` 7 of 7 as a whole class. FA87 left on the "NuvioTV template" state afterwards (its 22 leftover keys are in a private archive).
+- **Box pass (2026-12-17 18:51 to 19:17 EST, Test 2 and Test3, accepted):** switches from Home and from Library show only the entered profile's rows from the first frame and land on Home; relaunch enters Test 2 directly; Settings opens at its root after a switch and a theme change keeps the pane and tab; the DEBUG in-place replacement ends the session and shows the picker. The landed-before build `5d9a81ad` was put back afterwards; `done.sh` showed only the trailer cache.
+- **Not verified:** the shared-title Library row (Test3's Library Source is Trakt, so B5 was skipped; unit tests only); K1's owed-publication lines on the box; per-frame absence of a renamed profile (4-second samples); the full list in the batch doc.
+- **Box:** left on `5d9a81ad` with Test 2 stored. The O1s tip is not installed.
+- **Real writes during the pass:** Test 2's synced theme, Ocean then back to White. Nothing else; nothing in Chris.
+- **Observation for the tracker:** after two theme changes, a Select on the rail's Profile item logged `[NavRail] exit via=select route=none result=fallback` and left focus on the rail; after a relaunch focus landed. Rail behaviour, not O1s.
+- **On whose word:** Christian's plan approval of 2026-12-15, "land when green"; box pass on "Clear old tests and run box pass".
+- **Next:** O1b in `~/Claude/Projects/NuvioMobile-ownership` (kept).
+- Record: `docs/batch-open-reports-2026-12-15.md` (local).
+
 ## Ownership wave O1a LANDED 2026-12-17 (`tvos-shared-extraction` `36b050e5f3`, outer `d9bedd1`, NOT cut)
 
 - **What:** the first watch-progress ownership wave. Progress files are stamped with the account and profile they belong to, and a file that doesn't match is set aside instead of loaded. Writes are admitted only for the active owner. Trakt, Simkl and MDBList sign-ins are guarded so a profile switch can't load another profile's sign-in. 51 commits on top of `5d9a81ad78`. No new setting.

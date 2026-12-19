@@ -67,7 +67,10 @@ Facts that shape a walk (all seen on 2026-10-15):
 
 - **Profile.** Every pass runs in **"Test 2"** (avatar "T"; picker order Chris / Test 2 / KT / Add
   Profile). Never select Chris. After `console.sh start` the picker is up with Chris focused: `right`,
-  `select`.
+  `select`. **Since 2026-12-19 the order is Test3 (PRIMARY, focused at launch) / Chris / Test 2 / KT /
+  NoTrack / Add Profile**: Test 2 is two Rights from Test3, NoTrack (red "N", slot 5, no tracker,
+  created for the O1b pass) four. A multi-Right `seq` sent while the picker is still appearing can be
+  dropped whole: one press, one screenshot.
 - **Walk from a screenshot, not from an assumed position.** The Settings root remembers its last
   focused category (a blind five-down from "Account & Profiles" landed in Developer); panes open at
   the top. Row counts used today: Settings root Account & Profiles 0 … Player 5 … Developer 9; Player

@@ -13,6 +13,34 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Ownership wave O1b LANDED 2026-12-19 (`tvos-shared-extraction` `4af9e10611`, outer `4262f40`, NOT cut)
+
+- **What:** watched state joins the per-profile owner. The watched store and its persist queue live in the owner beside progress, every watched mutation runs in an owner section, and screens read watched state through the frame and act with the frame's ref. Watched pulls run by ticket through a pure owed-pull reducer. A same-slot reload reads through the persist queue (BUG-281, the O1a regression). A refused snapshot no longer moves the delta cursor (BUG-291). Continue Watching's Remove carries the frame's ref, and a held Up Next card follows its load. 54 commits on top of `e2b67b6fae`, 1,867 lines added and 665 removed (ceiling 1,900). **No new setting.**
+- **Gates:** Codex code review to CLEAN (rounds 1 to 5 plus the whole-stage W8/W9 and R2 rounds; Christian's decision DC: no further round). Full FA87 gate on `4af9e10611`:
+  - Kotlin 8,977 (4,497 / 4,026 / 454).
+  - NuvioTVTests 4,869, with 6 expected skips.
+  - UI legs: 28 PASS and 2 known baseline failures. StageStrip S09 skipped once on its known flaky poll, then PASSED on re-run.
+- **Box pass (2026-12-19 16:53 to 17:25 EST, accepted):** run in the new profile **NoTrack** (slot 5, no tracker connected), with Test 2 read-only. PASS:
+  - a movie marked, then unmarked, each surviving a relaunch;
+  - an episode mark, which gave Up Next S01E02 without a series watched badge;
+  - a profile switch with Home open, where Test 2 showed only its own rows;
+  - Remove on the Up Next card, which stayed gone after a round trip to Test 2 and after a relaunch.
+
+  No Trakt, Simkl or MDBList line in any console log. The settings diff showed only NoTrack's keys, the new profile and the trailer cache. Deviation: a new profile stores Library and Watch Progress Source = Trakt, which resolves to Nuvio sync with no tracker signed in; left at the default.
+- **Owed by hand (not run on the box):**
+  - Remove inside the held window: the rig is too slow, so the row ran as a Remove on a loaded card.
+  - Remove on a progress card, and the cascade: NoTrack has no stream add-on; adding one is Christian's call.
+  - Tracker-connected toggles (CF), and a failed tracker refresh then the next trigger.
+  - The progress write time (owner O3) and the drain latency (owner O1b2).
+- **Cut preconditions as they stand:**
+  - Landed with O1b: the persist-queue fixes BUG-281 and BUG-291.
+  - Still open: O1c (the watched store's send-before-write gap, BUG-279); BUG-295 in O1b2; BUG-282 and BUG-283 in O3.
+  - **No cut before those land.**
+- **Box:** left on the O1b Debug build of `4af9e10611` (`com.youngchris29.NuvioTV`, replacing `5d9a81ad`). It opens into Test 2. NoTrack is kept in slot 5. Picker order: Test3 / Chris / Test 2 / KT / NoTrack / Add Profile.
+- **On whose word:** Christian's plan approval of 2026-12-15, "land when green"; box pass on his "Go" at 16:53 EST 12-19.
+- **Next:** O1b2 in `~/Claude/Projects/NuvioMobile-ownership` (kept, branch `claude/ownership-o1b2`).
+- Record: `docs/batch-open-reports-2026-12-15.md` and `docs/research/open-reports-2026-12-15/o1b/box-pass-plan.md` (local).
+
 ## Ownership wave O1s LANDED 2026-12-17 (`tvos-shared-extraction` `e2b67b6fae`, outer `2da871e`, NOT cut)
 
 - **What:** one session per entered profile. A `ProfileSession` is admitted by one pure decision when a profile is entered, starts before the main screen mounts and ends before it unmounts; every per-profile object that outlives the main screen (theme, poster style, card depth, watched badges, add-on health, Top Shelf, Home) belongs to the session or drops late deliveries. A published frame whose profile is not the session's ends the session before any screen sees it. A switch lands on Home with Settings back at its root; a profile replaced while entered leaves to the picker. Two Kotlin fixes: refused publications are held as an owed set and drained (K1), and each progress tracker's rows carry a version in the same assignment (K2). Top Shelf is emptied at each session end and refilled on entry (decision CB). 9 commits on top of `36b050e5f3`, 473 production lines (ceiling 550). **No new setting**, nothing for the release notes' settings list.

@@ -13,6 +13,38 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Ownership wave O1b2 LANDED 2026-12-20 (`tvos-shared-extraction` `3febbedd89`, outer `3aa55ce`, NOT cut)
+
+- **What:** narrowed by decision DI (Christian, 12-19: "Go with recommendation"). Nine commits on top of `4af9e10611`, 54 production lines added and 11 removed (`o1b-count.sh`). **No new setting.**
+  - **W4, the tracker-change follow-up fix (BUG-295):** the source observer no longer misses a tracker or provider change during a catch-up refresh.
+  - **W3, the stamped-list reload:** a list published under another account's stamp holds, and reloads once per slot and incarnation.
+  - **Hold exit parity:** two lines that give the new hold the same exit as the landed hold.
+  - **Tests only after W3:** round 5, round 6 and the Opus check. The Trakt seams throw in `OwedPullsOwnerTest`, and the sign-in is blanked.
+- **Parked as their own wave (working name O1d, not landed):** the drain and the restore, kept on clone branch `claude/ownership-o1b2` at `96196f16db`; and the BUG-304 held-reload redesign, kept on `claude/ownership-o1b2-heldreload` at `a0ee3fc821`. Never delete either branch.
+- **Review:** closed 12-20 01:01 on the 30-minute rule (decision DM, option A). Not a Codex CLEAN: the last three passes found only test-only P3s, all fixed.
+- **Gates:**
+  - Kotlin 9,053: jvmTest 4,537 on the byte-identical committed tree; tvOS 4,062; composeApp 454.
+  - Debug and Release simulator builds; NuvioTVTests 4,869 with 6 expected skips.
+  - Full FA87 UI manifest: every entry PASS apart from the two known baselines, except ProfileSessionUITests run 1. That run failed `testInPlaceReplacementLeavesToPicker` in the test's own readout race (`exists`, then `label`, as the rail leaves), and stays on record as a failure. The coordinator ruled a whole-class re-run on the unchanged tip: 7 of 7, with the leave timing unchanged at about 8 s. The readout fix is a later test-only item.
+  - FA87 restored to the "NuvioTV template" afterwards. Its old files are in `~/Claude/Archive/fa87-after-o1b2-gate-2026-12-20/` (mode 700).
+- **Box pass (2026-12-20, 06:49 to 07:19 EST, accepted), in Test 2 with NoTrack for the toggle.** PASS:
+  - B1: cold launch into Test 2, with the same Home as O1b;
+  - B4: Detail watched state reads correctly in Test 2, with no toggle;
+  - B2: Test 2 to NoTrack and back, each profile showing only its own rows;
+  - B3: a mark and an unmark in NoTrack, each surviving a relaunch;
+  - B5: relaunch with Open Last Profile lands in Test 2.
+
+  No Trakt, Simkl or MDBList line in any console log. The settings diff showed only the trailer cache. Unexplained: twice, the app went to the background about 2 s after a relaunch, with no press inside Nuvio and no crash or Jetsam report. W4 and W3's stamped hold can't be staged on the box and stay Not verified.
+- **Still owed by hand from O1b (not in this pass):** Remove inside the held window, Remove on a progress card, the cascade, and tracker toggles.
+- **Cut preconditions as they stand:**
+  - Landed with O1b2: BUG-295.
+  - Still open: O1c (the watched store's send-before-write gap, BUG-279); BUG-304 (the held-slot reload dead ends, parked with O1d); BUG-282 and BUG-283 in O3.
+  - **No cut before those land.**
+- **Box:** left on the O1b2 Debug build of `3febbedd89` (`com.youngchris29.NuvioTV`, replacing the O1b build). It opens into Test 2. NoTrack is unchanged.
+- **On whose word:** Christian's plan approval of 2026-12-15, "land when green"; box pass on his "Start box pass" at 06:48 EST 12-20.
+- **Clone:** `~/Claude/Projects/NuvioMobile-ownership` is kept, on `tvos-shared-extraction` at `3febbedd89`, with the two parked branches.
+- Record: `docs/batch-open-reports-2026-12-15.md`, `docs/research/open-reports-2026-12-15/o1b2/gate-final/gate-result.md` and `o1b2/box-pass-plan.md` (local).
+
 ## Ownership wave O1b LANDED 2026-12-19 (`tvos-shared-extraction` `4af9e10611`, outer `4262f40`, NOT cut)
 
 - **What:** watched state joins the per-profile owner. The watched store and its persist queue live in the owner beside progress, every watched mutation runs in an owner section, and screens read watched state through the frame and act with the frame's ref. Watched pulls run by ticket through a pure owed-pull reducer. A same-slot reload reads through the persist queue (BUG-281, the O1a regression). A refused snapshot no longer moves the delta cursor (BUG-291). Continue Watching's Remove carries the frame's ref, and a held Up Next card follows its load. 54 commits on top of `e2b67b6fae`, 1,867 lines added and 665 removed (ceiling 1,900). **No new setting.**

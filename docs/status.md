@@ -13,6 +13,30 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Ownership wave O3a-log LANDED 2026-12-20 (`tvos-shared-extraction` `7c94b56eb6`, outer `93ecee9`, NOT cut)
+
+- **What:** log lines no longer carry account, guest or profile ids, tokens or stream addresses. Five commits on top of `3febbedd89`, 49 production lines added (`o1b-count.sh`). **No new setting.**
+  - **Identity types:** the account and guest keys, the server incarnation, `ProfileRef` and the stored owner stamp print their kind only (`acct`, `guest`, `srv`, `other`).
+  - **Named lines:** the auth reducer's drop reasons name output classes and a fixed pending-gate word; the auth driver, library push, persist queue, collector and quarantine lines print class names and fixed words only.
+  - **Player and session lines:** print the status, a closed scheme word (new `SafeLog.scheme`) and the local port; the session start line prints the slot and the profile's kind.
+  - **The `[WatchState]` console mirror:** the DEBUG mirror (`-debug.consoleMirror YES`) also passes `[WatchState]` lines and installs once per process.
+  - **Fixed, landed, not released:** BUG-283 (log lines printing the account id) and BUG-305 (released log lines carrying a user or guest id, a token or a stream key).
+- **Review:** Codex rounds 1 to 3 on `--base 3febbedd89`. No production finding in any round; every finding was a P3 on the tests. Closed best-effort on the caller scans by decision GI (B, Christian 12:02 EST, "Go with recommended on all decisions"): the scans are a regression aid for ordinary call shapes, and their five limits are stated in the test headers. Closed types for the scanned strings (option A, about 25 to 30 lines) are priced in `o3a/option-a-pricing.md`, not built.
+- **Mutation rows:** M127 to M156, all KILLED (`o3a/mut/o3a-log-mutation-table.md`).
+- **Gates (on `7c94b56eb6`):**
+  - Kotlin 9,106: jvmTest 4,567; tvOS 4,085; composeApp 454.
+  - NuvioTVTests 4,874 with 6 expected skips; Debug and Release simulator builds.
+  - Full FA87 UI manifest, 31 entries: GATE PASS, every entry PASS apart from the two known baselines. `AddonsSplitUITests/testSettingsRowOpensManageFromPhoneRail` passed although the manifest lists it as a baseline (manifest line left for the coordinator).
+- **Box pass (2026-12-20, 16:22 to 16:25 EST, launch-only, accepted):** one launch with the mirror knob. One session-start line and two `ProfileRef` lines, all in the new form; no id-shaped text in either family, in any of the 27 `[WatchState]` lines or in any of the 7 `[Identity]` lines. One `[TopShelf]` line carries the tvOS App Group folder name in a file path (device-local, not an account id); printing the last path component only is a later nicety.
+- **Cut preconditions as they stand:**
+  - Landed with O3a-log: BUG-283 and BUG-305.
+  - Still open: O1c (BUG-279); BUG-304 (parked with O1d); BUG-282 (O3a-mdb, the minimal fix next).
+  - **No cut before those land.**
+- **Box:** left on the O3a-log Debug build of `7c94b56eb6` (`com.youngchris29.NuvioTV`), at the tvOS home screen; the last launch opened into a "T" profile on Home.
+- **On whose word:** Christian's plan approval of 2026-12-15, "land when green"; the box pass on his "Go for the box pass" at 16:21 EST 12-20.
+- **Clone:** `~/Claude/Projects/NuvioMobile-ownership` is kept, on `tvos-shared-extraction` at `7c94b56eb6`, with the three kept branches.
+- Record: `docs/batch-open-reports-2026-12-15.md`, `docs/batch-open-reports-spec-o3a-log.md`, `docs/research/open-reports-2026-12-15/o3a/` (local).
+
 ## Ownership wave O1b2 LANDED 2026-12-20 (`tvos-shared-extraction` `3febbedd89`, outer `3aa55ce`, NOT cut)
 
 - **What:** narrowed by decision DI (Christian, 12-19: "Go with recommendation"). Nine commits on top of `4af9e10611`, 54 production lines added and 11 removed (`o1b-count.sh`). **No new setting.**

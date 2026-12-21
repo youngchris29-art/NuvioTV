@@ -76,6 +76,8 @@ This fork keeps the parts of NuvioMobile that suit a TV and leaves its touch UI 
 - **Settings → About** displays the version, build number, beta tag and commit alongside the tvOS version and device model. A bug report can finally identify its exact build.
 - **Clear Cache** (Settings → About, the last row) frees the storage used by saved artwork on the Apple TV. Posters download again when a screen needs them. Your account, settings, add-ons and watch progress are not touched.
 - **Switching profile shows a cover** reading "Switching profile…" until the next profile is ready. Signing out shows "Signing out…". If a Debrid Cloud list, add-on refresh, settings sync or stream press is still in progress for the previous profile, it no longer lands in the next one.
+- **Watch progress from the built-in players reaches your Nuvio account.** When you leave the Apple player, mpv or Aether, your last position is sent to your account for the profile that was playing. Your other devices show it after their next refresh. With Continue Watching from Nuvio, a finished episode or film is marked watched there too.
+- **Each profile keeps its own watch history.** Watch progress and watched marks are saved per profile. After a switch, Home, Library, Continue Watching and the watched badges show only that profile's titles. Trakt, Simkl and MDBList sign-ins stay with their own profile.
 
 ### Stremio addon ecosystem
 

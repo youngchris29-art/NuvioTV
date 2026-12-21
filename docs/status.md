@@ -28,7 +28,7 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - **SENT 2026-12-21 20:36:57Z to 20:36:58Z on Christian's "Go for Reddit block and comment":**
   - Reddit 1wtmutc block swapped from beta 29 to beta 30 (read back exact, 4 images kept).
   - Reddit comment t1_19uh2kziz0m11 (read back equal after 20 s, not removed). The logged-out read returned a page, not JSON.
-- **NOT SENT:** tester DMs (not drafted), a follow-up on GitHub #39 pointing at the public build (drafted; the RC link in the 12-21 reply expires about 2026-12-24 16:33Z). Each waits for its own go.
+- **Dropped 2026-12-21 on Christian's "We don't need to do the issue 39 follow up nor tester dms":** tester DMs (never drafted) and the follow-up on GitHub #39 pointing at the public build (drafted, never posted). The RC link in the 12-21 reply on #39 expires about 2026-12-24 16:33Z; the public release is linked from the repo and the Reddit thread.
 - **Not verified:** unchanged from the landing entry below (the native player's save after an end, blocked by BUG-307; the Still watching card rows; tracker stop successes; the second-device halves of P8 and P12; BUG-304's refusal cases on the box). The build 158 IPA itself was not installed on the box: the box pass ran on the landed tip, and the public build differs from it by the build number and stamp only.
 
 ## beta.30-rc1 CUT 2026-12-21 (RC only; build 157, `66580c1450` = `4bacd002cb` + bump, tag `tvos-v0.3.0-beta.30-rc1`)

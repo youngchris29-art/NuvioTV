@@ -13,6 +13,21 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## beta.30 RELEASED 2026-12-21T20:19Z (public; build 158, `9fe14898cd`, tag `tvos-v0.3.0-beta.30`, both repos Latest)
+
+- **Carries:** the same app code as beta.30-rc1 below (`4bacd002cb`: O1a, O1s, O1b, O1b2, O3a-log, the Aether fork pin, O3a-mdb-min, BUG-304, O2 Stage A for GitHub #39). On top of the RC: `53648593fc` (`release-beta.sh` builds the Release product from the pinned package versions, the same flag as `cut-rc.sh`) and `9fe14898cd` (build 158). **No new setting since beta.29.**
+- **On whose word (Christian, 12-21 EST):** "cut beta 30" (12:00); "Publish" (about 15:17, after reading the notes and the two README lines; the build ran first as a dry run, as for beta.28).
+- **Done in order:**
+  1. `53648593fc` and `9fe14898cd` pushed on `tvos-shared-extraction`.
+  2. `release-beta.sh --dry-run --skip-readme-check --tag tvos-v0.3.0-beta.30 --prev-tag tvos-v0.3.0-beta.29 --changelog <notes>` under the build lock: BUILD SUCCEEDED, `Package.resolved` unchanged (LibTrueHD 3.2.0, FFmpegBuild 3.16.1, LibDovi 2.2.0, SMBClient 0.3.1), stamp build 158 + tag + `9fe14898`.
+  3. Outer `2a733c3` (README: two lines, watch progress reaches the Nuvio account and per-profile watch history; pointer to `9fe14898cd`), pushed on `main`.
+  4. `release-beta.sh --skip-build --tag tvos-v0.3.0-beta.30 --prev-tag tvos-v0.3.0-beta.29 --changelog <notes>`: releases created on NuvioMobile (20:19:20Z) and NuvioTV (20:19:43Z), each marked Latest.
+  5. `gh release edit --notes-file <list-free notes>` on both repos (the 151 generated commit lines removed; highlights, compare link, install text and build info kept).
+- **Read back:** body equal to the list-free notes on both; not a draft; Latest on both (`releases/latest` returns the tag); asset `NuvioTV.ipa` 44,790,731 B on both (+646 KB on beta.29); `releases/latest/download/NuvioTV.ipa` answers 200; tag at `9fe14898cd` on NuvioMobile and `2a733c3` on NuvioTV; tags fetched in both checkouts.
+- **Notes:** `docs/comms-beta30-release-notes-2026-12-21.md` (the RC notes text Christian approved, "Approve draft", under the public headings; lint 5/5). Known limits and the not-checked list are in the notes.
+- **NOT SENT:** Reddit (latest-build block and comment), tester DMs, a follow-up on GitHub #39 pointing at the public build (the RC link in the 12-21 reply expires about 2026-12-24 16:33Z). Each waits for its own go.
+- **Not verified:** unchanged from the landing entry below (the native player's save after an end, blocked by BUG-307; the Still watching card rows; tracker stop successes; the second-device halves of P8 and P12; BUG-304's refusal cases on the box). The build 158 IPA itself was not installed on the box: the box pass ran on the landed tip, and the public build differs from it by the build number and stamp only.
+
 ## beta.30-rc1 CUT 2026-12-21 (RC only; build 157, `66580c1450` = `4bacd002cb` + bump, tag `tvos-v0.3.0-beta.30-rc1`)
 
 - **Carries:** the 12-21 landing below (O3a-mdb-min, BUG-304, O2 Stage A) on top of everything since beta.29 (O1a, O1s, O1b, O1b2, O3a-log, the Aether fork pin). **No new setting since beta.29.**

@@ -14,8 +14,10 @@
 # 2026-11-09). It holds every profile's settings with a profile-index suffix (_3 = the Test
 # profile on this box) AND secrets (debrid API keys, Trakt tokens), so snapshots stay in
 # ~/.config (never the repo), nothing is echoed but key names, and the diff prints a value
-# only for keys that look like plain settings. Keys that look like secrets or payload blobs
-# print as "changed" with no value.
+# only for scalars (bool, int, float) whose name carries no secret or identity word; every other
+# key prints as "changed" with no value (NUVIOTV_SNAPSHOT_SHOW=<regex of key names> opts a string key in).
+# Why (2026-12-20): the account-owner marker is the string key account_owner, which the old
+# name-only filter let through, so a changed owner id could print.
 #
 # exit 0 no differences (or snapshot taken) · 1 differences printed · 2 config / copy failure
 set -uo pipefail
@@ -52,14 +54,22 @@ case "$cmd" in
     a="$(resolve "$a")" || exit 2
     if [[ -z "$b" ]]; then b="$(take "post")" || { echo "$b"; exit 2; }; else b="$(resolve "$b")" || exit 2; fi
     python3 - "$a" "$b" "${TEST_PROFILE_INDEX:-3}" <<'PY'
-import plistlib, re, sys
+import os, plistlib, re, sys
 a, b, test_idx = sys.argv[1], sys.argv[2], sys.argv[3]
 A = plistlib.load(open(a, "rb")); B = plistlib.load(open(b, "rb"))
 secret = re.compile(r"(key|token|secret|password|passwd|auth|credential|cookie|session|payload|manifest|url)", re.I)
+# Names that can carry an identity (the account-owner marker is "account_owner"): never a value.
+identity = re.compile(r"(owner|user|account|email|guest|uuid|ident|(^|_)ids?(_|$))", re.I)
+# Explicit allow-list of key names whose STRING values may print (a restore needs them); default none.
+allow = re.compile(os.environ.get("NUVIOTV_SNAPSHOT_SHOW") or r"(?!)")
 def show(k, v):
-    if secret.search(k): return "changed"
-    s = repr(v)
-    return s if len(s) <= 80 else s[:77] + "..."
+    if v == "<absent>": return "absent"
+    if secret.search(k) or identity.search(k): return "changed"
+    if isinstance(v, (bool, int, float)): return repr(v)   # scalars only
+    if allow.search(k):
+        s = repr(v)
+        return s if len(s) <= 80 else s[:77] + "..."
+    return "changed"                                          # strings, data, dates, lists: name only
 changed = []
 for k in sorted(set(A) | set(B)):
     va, vb = A.get(k, "<absent>"), B.get(k, "<absent>")
@@ -71,7 +81,6 @@ for k in sorted(set(A) | set(B)):
         changed.append(f"  {k}  [{prof}{tag}]  changed")
     else:
         changed.append(f"  {k}  [{prof}{tag}]  {show(k, va)}  ->  {show(k, vb)}")
-import os
 print(f"settings diff: {os.path.basename(a)}  ->  {os.path.basename(b)}")
 if not changed:
     print("  no differences"); sys.exit(0)

@@ -16,12 +16,18 @@
 #   exit 0  done, or nothing to do today
 #   exit 1  build or install failed (notified; no retry until tomorrow)
 #   exit 2  config missing (~/.config/nuvio-ipad/config.env) or clone missing
-#   exit 4  iPad unreachable (retried next slot; notified once after 21:00)
+#   exit 4  retried next slot: iPad unreachable (notified once after 21:00), or the machine-wide
+#           build lock (scripts/build/with-lock.sh) stayed held past the wait below (LAST_RESULT
+#           deferred, LAST_CAUSE build-lock-held: ...); nothing was built or installed
 #
 #   --force             rebuild and reinstall even if nothing changed
 #   --dry-run           print the decision and stop before touching the clone or the iPad
 #   --no-release-check  skip GitHub; use the installed tag
 #
+# The Xcode build (which runs Gradle for the Kotlin framework) takes the build lock, so it never
+# runs beside another clone's Gradle or Xcode build on the 8 GB Mac. It waits up to
+# NUVIO_BUILD_LOCK_WAIT seconds (default 2700 = 45 min; the next scheduled slot is the retry).
+# prepare-ios-dependencies.sh only downloads and takes no lock.
 # State lives in ~/.config/nuvio-ipad/state.env; logs in ~/Library/Logs/nuvio-ipad/.
 # Nothing here is pushed anywhere: the side clone is detached at a tag, never committed.
 set -uo pipefail
@@ -298,13 +304,22 @@ done
 # The concrete iPad destination, never generic/platform=iOS: when the free team's device list is
 # empty, -allowProvisioningDeviceRegistration can only register a device the build names, and the
 # generic destination fails with "Your team has no devices" (2026-11-12 to 11-16).
-log "building $TARGET (Release, iphoneos) ..."
 BUILD_LOG="$LOG_DIR/xcodebuild-$TODAY.log"
+BUILD_LOCK_WAIT="${NUVIO_BUILD_LOCK_WAIT:-2700}"
+log "building $TARGET (Release, iphoneos) under the build lock (waits up to ${BUILD_LOCK_WAIT}s) ..."
 export JAVA_HOME="${JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-if ! xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+BUILD_LOCK_SH="${NUVIO_BUILD_LOCK_SH:-$HERE/../build/with-lock.sh}"
+BUILD_LOCK_WAIT_SECS="$BUILD_LOCK_WAIT" "$BUILD_LOCK_SH" xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
       -destination "platform=iOS,id=$IPAD_UDID" -derivedDataPath "$DERIVED" \
-      -allowProvisioningUpdates -allowProvisioningDeviceRegistration build >"$BUILD_LOG" 2>&1; then
+      -allowProvisioningUpdates -allowProvisioningDeviceRegistration build >"$BUILD_LOG" 2>&1
+build_rc=$?
+if [ "$build_rc" = 75 ] && grep -q "^\[with-lock\] not acquired" "$BUILD_LOG"; then
+  log "build lock still held after ${BUILD_LOCK_WAIT}s; no build today's slot, will retry next slot"
+  save_state deferred "build-lock-held: another build held the machine-wide build lock for ${BUILD_LOCK_WAIT}s; nothing built or installed, the next slot retries"
+  exit 4
+fi
+if [ "$build_rc" != 0 ]; then
   cause="$(classify_build_failure "$BUILD_LOG")"
   log "FAILED: build ($cause)"
   notify "Nuvio iPad build failed" "${cause:-see $BUILD_LOG}"

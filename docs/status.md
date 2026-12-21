@@ -13,6 +13,44 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Ownership waves O3a-mdb-min, BUG-304 and O2 Stage A LANDED 2026-12-21 (`tvos-shared-extraction` `4bacd002cb`, NOT cut)
+
+- **What:** one fast-forward of the three stacked waves, `7c94b56eb6..4bacd002cb` (20 commits, 74 files). **No new setting.**
+  - **O3a-mdb-min (BUG-282, minimal fix, tip `79dd5b36d3`):** a kept MDBList row survives a failed owned pull, and a failed read is retried once.
+  - **BUG-304 (tip `17fa49374c`):** a held slot's refused reload no longer dead-ends; the blank-row self-heal runs end to end.
+  - **O2 Stage A (GitHub #39, tip `4bacd002cb`):** the built-in players' final saves reach the account (decisions HZ, IA, IB).
+- **Review:** each wave to CLEAN or closed on Christian's word. BUG-304 CLEAN at Codex code round 3. O2 Stage A closed at code round 5 on IB ("Accept both", 06:26 EST 12-21): its two P2 sync edges ship as known limits.
+- **Gates (on `4bacd002cb`):**
+  - Kotlin: jvmTest 4,743; tvOS 4,185; composeApp 454; 0 failed.
+  - NuvioTVTests 4,928, 0 failed; Debug and Release simulator builds; Debug and Release device builds.
+  - Full FA87 UI manifest, 31 entries: GATE PASS with the 3 known baselines.
+- **Box pass (2026-12-21, rig in Test 2, Debug device build, on Christian's "Go, rig in Test 2" at 06:54 EST):**
+  - PASS: B1, P1, P2, P3, P6, B2; P4 PASS with a note (Native stalled ~5 s short of the end; the exit carried the final); P5 PASS with the expectation corrected to one final at the exit (coordinator ruling, reversible).
+  - NOTE: P9 and P13 (each autoplay swap gave one final for the old episode, no cover).
+  - BLOCKED: P8, P10, P11 (no Native post-play cover: Up Next autoplay, or the Native end stall filed as BUG-307, P2, Open, in beta.29's code).
+  - NOT RUN: P12 (needs the still-watching card). By hand, owed: P7 and the second-device halves of P8 and P12.
+  - Writes: MDBList only, The Gilded Age in Test 2. Clean-up by watched toggles cleared S1E1 to E9 and S2E1 (each un-mark removes the episode from MDBList's watched history). One MDBList stop failed ("incomplete response"). No Trakt or Simkl writes; Chris never selected.
+  - Row table and rig facts: `docs/batch-open-reports-spec-o2-endfinal.md` section 7.
+- **Not verified (for the cut preflight):**
+  - Native act save after an end (P8, P10, P11): blocked on the box by BUG-307, a standing baseline in the UI gate.
+  - Still-watching card rows (P9's wait half, P12); P13's immediate Play Next press.
+  - Second-device checks (P7, P8 and P12 halves).
+  - Tracker stop successes (unlogged in this build); the MDBList account's own state after the clean-up.
+- **First-beta known limits (plain words at drafting time, wording through the copy rule at the cut):**
+  - The watched send-before-save gap (EG; BUG-279 is a known limit, no longer a cut precondition).
+  - A play in the MDBList scope gap can send a wrong position (EN).
+  - A removed Continue Watching title can come back once (HB).
+  - With Simkl as the source a finished title is not marked watched on the Nuvio account (HR, existing).
+  - A failed watched-mark send is not retried (HS, existing).
+  - IB (a): a final within 15 s of the stored position and under 30 s newer can be acknowledged without being stored, so a later full sync can put back a position up to 15 s older.
+  - IB (b): a sync that started before a final was sent can finish after it and put the older position back on this TV until the next refresh.
+  - When the player sits on the end screen or the Up Next card, the account gets nothing until the viewer acts or leaves (HZ).
+- **Cut preconditions as they stand:** every named precondition has landed (BUG-305 with O3a-log; BUG-282's minimal fix and BUG-304 here; BUG-279 is a known limit under EG). O2 Stage B is next in the build order; under HO, if its review runs past the cap, the cut goes with Stage A alone. **No cut without Christian's word.**
+- **Box:** left on the Debug device build of `4bacd002cb` (`com.youngchris29.NuvioTV`, profile expires 2026-12-24T01:44Z), at the tvOS home screen; the last profile is NoTrack (coordinator ruling, Christian told). `trailerZoom.v2` newly written by the pass, left as it is.
+- **On whose word:** Christian's "Land now" at 08:29 EST 12-21 (card ID).
+- **Clone:** `~/Claude/Projects/NuvioMobile-ownership` is kept, with the three wave branches and the three kept branches.
+- Record: `docs/batch-open-reports-2026-12-15.md`, `docs/batch-open-reports-spec-o2.md`, `docs/batch-open-reports-spec-o2-endfinal.md`, `docs/batch-open-reports-spec-bug304.md`, `docs/research/open-reports-2026-12-15/` (local).
+
 ## Ownership wave O3a-log LANDED 2026-12-20 (`tvos-shared-extraction` `7c94b56eb6`, outer `93ecee9`, NOT cut)
 
 - **What:** log lines no longer carry account, guest or profile ids, tokens or stream addresses. Five commits on top of `3febbedd89`, 49 production lines added (`o1b-count.sh`). **No new setting.**
@@ -30,8 +68,8 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - **Box pass (2026-12-20, 16:22 to 16:25 EST, launch-only, accepted):** one launch with the mirror knob. One session-start line and two `ProfileRef` lines, all in the new form; no id-shaped text in either family, in any of the 27 `[WatchState]` lines or in any of the 7 `[Identity]` lines. One `[TopShelf]` line carries the tvOS App Group folder name in a file path (device-local, not an account id); printing the last path component only is a later nicety.
 - **Cut preconditions as they stand:**
   - Landed with O3a-log: BUG-283 and BUG-305.
-  - Still open: O1c (BUG-279); BUG-304 (parked with O1d); BUG-282 (O3a-mdb, the minimal fix next).
-  - **No cut before those land.**
+  - Still open at the time: O1c (BUG-279); BUG-304 (parked with O1d); BUG-282 (O3a-mdb, the minimal fix next).
+  - Superseded 2026-12-21: BUG-282's minimal fix and BUG-304 landed with O2 Stage A, and BUG-279 is a known limit under EG (see the entry above).
 - **Box:** left on the O3a-log Debug build of `7c94b56eb6` (`com.youngchris29.NuvioTV`), at the tvOS home screen; the last launch opened into a "T" profile on Home.
 - **On whose word:** Christian's plan approval of 2026-12-15, "land when green"; the box pass on his "Go for the box pass" at 16:21 EST 12-20.
 - **Clone:** `~/Claude/Projects/NuvioMobile-ownership` is kept, on `tvos-shared-extraction` at `7c94b56eb6`, with the three kept branches.

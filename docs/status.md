@@ -13,6 +13,25 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## beta.30-rc1 CUT 2026-12-21 (RC only; build 157, `66580c1450` = `4bacd002cb` + bump, tag `tvos-v0.3.0-beta.30-rc1`)
+
+- **Carries:** the 12-21 landing below (O3a-mdb-min, BUG-304, O2 Stage A) on top of everything since beta.29 (O1a, O1s, O1b, O1b2, O3a-log, the Aether fork pin). **No new setting since beta.29.**
+- **RC only:** no public beta, no GitHub release, nothing posted or sent.
+- **On whose word (Christian, 12-21 EST):** "Check first" (10:48); "Both showed" (11:13, the second-device check of #39, see below); "Cut the RC" (11:15); "Run it here" (11:18, after this side session's permission mode refused the relayed go). Run from the coordinator session.
+- **Second-device check of #39, by hand (Christian):** after a few minutes of play and Back, the position showed on a second device; after an episode played to the end, the watched state showed there too. Which profile, device and player he used was not stated.
+- **Origin:** tag `tvos-v0.3.0-beta.30-rc1` and `tvos-shared-extraction` both at `66580c1450` on the submodule's origin (the build bump 156 → 157 on `4bacd002cb`).
+- **Stash:** before the preflight, the two Xcode-changed files in the outer checkout's submodule (`project.pbxproj`, swiftpm `Package.resolved`, drifting since 12-17) were stashed as `stash@{0}` `8125cd2e41` ("xcode churn 12-17, set aside for the beta.30-rc1 cut"). Kept: not popped, not dropped. The preflight then passed every check.
+- **Package.resolved guard:**
+  - The first run stopped at the script's guard. The Release build in the outer checkout had resolved the packages afresh: a new originHash and LibTrueHD 3.2.1, while the tip records 3.2.0 and every gate and the box pass linked 3.2.0. Nothing was packaged from that build.
+  - The file was restored and `-onlyUsePackageVersionsFromResolvedFile` added to the Release build line in `scripts/cut-rc.sh` (uncommitted). The run resumed once with `--from build`.
+  - Second build: LibTrueHD 3.2.0, Aether `276200a96a`, FFmpegBuild 3.16.1, LibDovi 2.2.0, SMBClient 0.3.1; Package.resolved unchanged; binary relinked.
+  - Not established: why the outer checkout re-resolves and the clones do not.
+- **Product stamp:** 0.3.0, build 157, the tag, sha `66580c14`.
+- **IPA:** `NuvioTV-beta30-rc1.ipa`, 44,790,737 B, in `~/Downloads`; one 72-hour litterbox upload from 11:33 EST 12-21, size-checked (link not recorded here).
+- **Outer pointer:** commit `f02f21d` is local, **NOT pushed**; outer `origin/main` is `6428e46`.
+- **Comms:** notes and tester DM in `docs/comms-beta30-rc1-2026-12-21.md`, NOT SENT.
+- **Not verified:** the landing entry's list below, as corrected on 12-21.
+
 ## Ownership waves O3a-mdb-min, BUG-304 and O2 Stage A LANDED 2026-12-21 (`tvos-shared-extraction` `4bacd002cb`, NOT cut)
 
 - **What:** one fast-forward of the three stacked waves, `7c94b56eb6..4bacd002cb` (20 commits, 74 files). **No new setting.**
@@ -34,7 +53,7 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - **Not verified (for the cut preflight):**
   - Native act save after an end (P8, P10, P11): blocked on the box by BUG-307, a standing baseline in the UI gate.
   - Still-watching card rows (P9's wait half, P12); P13's immediate Play Next press.
-  - Second-device checks (P7, P8 and P12 halves).
+  - Second-device halves of P8 and P12 (those rows did not run). P7's second-device check was done by hand on 12-21 ("Both showed", see the beta.30-rc1 entry).
   - Tracker stop successes (unlogged in this build); the MDBList account's own state after the clean-up.
 - **First-beta known limits (plain words at drafting time, wording through the copy rule at the cut):**
   - The watched send-before-save gap (EG; BUG-279 is a known limit, no longer a cut precondition).

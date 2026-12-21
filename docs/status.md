@@ -25,7 +25,10 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
   5. `gh release edit --notes-file <list-free notes>` on both repos (the 151 generated commit lines removed; highlights, compare link, install text and build info kept).
 - **Read back:** body equal to the list-free notes on both; not a draft; Latest on both (`releases/latest` returns the tag); asset `NuvioTV.ipa` 44,790,731 B on both (+646 KB on beta.29); `releases/latest/download/NuvioTV.ipa` answers 200; tag at `9fe14898cd` on NuvioMobile and `2a733c3` on NuvioTV; tags fetched in both checkouts.
 - **Notes:** `docs/comms-beta30-release-notes-2026-12-21.md` (the RC notes text Christian approved, "Approve draft", under the public headings; lint 5/5). Known limits and the not-checked list are in the notes.
-- **NOT SENT:** Reddit (latest-build block and comment), tester DMs, a follow-up on GitHub #39 pointing at the public build (the RC link in the 12-21 reply expires about 2026-12-24 16:33Z). Each waits for its own go.
+- **SENT 2026-12-21 20:36:57Z to 20:36:58Z on Christian's "Go for Reddit block and comment":**
+  - Reddit 1wtmutc block swapped from beta 29 to beta 30 (read back exact, 4 images kept).
+  - Reddit comment t1_19uh2kziz0m11 (read back equal after 20 s, not removed). The logged-out read returned a page, not JSON.
+- **NOT SENT:** tester DMs (not drafted), a follow-up on GitHub #39 pointing at the public build (drafted; the RC link in the 12-21 reply expires about 2026-12-24 16:33Z). Each waits for its own go.
 - **Not verified:** unchanged from the landing entry below (the native player's save after an end, blocked by BUG-307; the Still watching card rows; tracker stop successes; the second-device halves of P8 and P12; BUG-304's refusal cases on the box). The build 158 IPA itself was not installed on the box: the box pass ran on the landed tip, and the public build differs from it by the build number and stamp only.
 
 ## beta.30-rc1 CUT 2026-12-21 (RC only; build 157, `66580c1450` = `4bacd002cb` + bump, tag `tvos-v0.3.0-beta.30-rc1`)

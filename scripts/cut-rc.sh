@@ -174,6 +174,7 @@ if [[ "$FROM" != upload ]]; then
   T0=$SECONDS
   ( cd "$SUB" && xcodebuild -project iosApp/iosApp.xcodeproj -scheme NuvioTV -configuration Release \
       -destination "generic/platform=tvOS" -derivedDataPath "$DD" \
+      -onlyUsePackageVersionsFromResolvedFile \
       CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
       NUVIO_BETA_TAG="$TAG" ) >"$BUILD_LOG" 2>&1 &
   XPID=$!

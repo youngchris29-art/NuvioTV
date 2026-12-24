@@ -266,6 +266,9 @@
       "id": "StageStripUITests"
     },
     {
+      "id": "StageTabBarInsetUITests"
+    },
+    {
       "id": "NuvioTVUITests/test16SettingsNewRows"
     },
     {

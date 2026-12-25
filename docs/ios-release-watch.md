@@ -569,3 +569,39 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [fix(mdblist): do not use the show runtime as the episode duration (#3051)](https://github.com/NuvioMedia/NuvioMobile/pull/3051) @skoruppa  
 > - [feat(player): subtitle sync panel and subtitle toggle on the subtitles button (#2969)](https://github.com/NuvioMedia/NuvioMobile/pull/2969) @skoruppa  
 > 
+
+## 1.1.0-beta.11 — 2026-12-25
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.11
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.11-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - [fix(i18n): localize trailer category labels in media details (#3131)](https://github.com/NuvioMedia/NuvioMobile/pull/3131) @maximesourdin  
+> - [Fix #3158: Remove Debrid API keys at sign-out (#3166)](https://github.com/NuvioMedia/NuvioMobile/pull/3166) @DAnaeto  
+> - [Reload Debrid settings and clear the cloud library when the profile changes (#3153)](https://github.com/NuvioMedia/NuvioMobile/pull/3153) @DAnaeto  
+> - [Keep the next profile's plugins when a refresh is cancelled by a profile switch (#3149)](https://github.com/NuvioMedia/NuvioMobile/pull/3149) @DAnaeto  
+> - [Do not crash on unexpected plugin settings layouts (#3156)](https://github.com/NuvioMedia/NuvioMobile/pull/3156) @DAnaeto  
+> - [Fix #3106: Limit the QuickJS stack on iOS so plugin recursion cannot crash the app (#3138)](https://github.com/NuvioMedia/NuvioMobile/pull/3138) @DAnaeto  
+> - [fix(profiles): show the primary profile on new accounts (#3134)](https://github.com/NuvioMedia/NuvioMobile/pull/3134) @vinayworks666  
+> - [i18n(vi): add subtitle sync strings to autosync_toast_strings (#3128)](https://github.com/NuvioMedia/NuvioMobile/pull/3128) @blueocean2308  
+> - [fix(player): stop at the real position when the stream dies mid-way (#3124)](https://github.com/NuvioMedia/NuvioMobile/pull/3124) @kernexshadow  
+> - [fix(ios): stop the vo thread from changing the video layer (#3123)](https://github.com/NuvioMedia/NuvioMobile/pull/3123) @Larson-Logan  
+> - [fix(player): play a video file served at a playlist address (#3122)](https://github.com/NuvioMedia/NuvioMobile/pull/3122) @joaotolovi  
+> - [feat(trailers): show addon trailer descriptions on trailer cards (#3116)](https://github.com/NuvioMedia/NuvioMobile/pull/3116) @skoruppa  
+> - [fix(watch-progress): keep the credits marker when applying synced progress (#3115)](https://github.com/NuvioMedia/NuvioMobile/pull/3115) @ibrahim-iqbal  
+> - [fix(trakt): download only the watchlist or lists that changed (#3114)](https://github.com/NuvioMedia/NuvioMobile/pull/3114) @skoruppa  
+> - [fix(trackers): stop clearing and re-adding watched episodes (#3112)](https://github.com/NuvioMedia/NuvioMobile/pull/3112) @skoruppa  
+> - [fix(player): show the next episode card after a short credits tail (#3111)](https://github.com/NuvioMedia/NuvioMobile/pull/3111) @skoruppa  
+> - [Send NuvioMobile as the User-Agent (#3110)](https://github.com/NuvioMedia/NuvioMobile/pull/3110) @skoruppa  
+> - [Add Slovenian translation (#3097)](https://github.com/NuvioMedia/NuvioMobile/pull/3097) @klemenko1  
+> - [fix(simkl): read the anime watched fallback only while Simkl is the watch source (#3108)](https://github.com/NuvioMedia/NuvioMobile/pull/3108) @skoruppa  
+> - [i18n(pt-BR): consolidated pt-BR catalog from the fork (#3107)](https://github.com/NuvioMedia/NuvioMobile/pull/3107) @jhojhocraazy  
+> - [fix(streams): open the stream actions on long press for media server streams (#3105)](https://github.com/NuvioMedia/NuvioMobile/pull/3105) @skoruppa  
+> - [fix(player): match numbered opening and ending chapters and longer end credits (#3104)](https://github.com/NuvioMedia/NuvioMobile/pull/3104) @skoruppa  
+> - [i18n: add French strings for subtitle sync panel and subtitle toggle (#3103)](https://github.com/NuvioMedia/NuvioMobile/pull/3103) @SK-Gits  
+> - [Update Hungarian translation (subtitle sync panel) (#3093)](https://github.com/NuvioMedia/NuvioMobile/pull/3093) @emgeje  
+> - [feat(player): let the addon of the current episode supply the next one first (#3048)](https://github.com/NuvioMedia/NuvioMobile/pull/3048) @skoruppa  
+> 

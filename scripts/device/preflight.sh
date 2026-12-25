@@ -18,7 +18,10 @@ fail() { echo "PREFLIGHT REFUSED: $*"; exit 1; }
 # grep exits at its first match and devicectl is still writing (seen 2026-12-15, tunnel up, refused).
 tunnel_info="$(xcrun devicectl device info details --device "$ATV_UDID" 2>/dev/null || true)"
 grep -q "Tunnel IP" <<<"$tunnel_info" || fail "devicectl tunnel down (wait ~20 s and retry)"
-pid="$(xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /NuvioTV\.app\/NuvioTV$/ {print $1}')"
+# Any bundle folder name counts (2026-12-24): devicectl keeps the name of the folder the app was
+# installed from, so the path can end plain.app/NuvioTV. The Top Shelf extension ends
+# NuvioTopShelf.appex/NuvioTopShelf and never matches.
+pid="$(xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /\.app\/NuvioTV$/ {print $1}')"
 [[ -n "$pid" ]] || fail "$BUNDLE is not running"
 [[ -f "$CONF/console.pid" && -f "$CONF/console.pid.path" ]] || fail "no console stream (console.sh start)"
 kill -0 "$(cat "$CONF/console.pid")" 2>/dev/null || fail "console stream process is dead (the app was relaunched outside the stream?)"

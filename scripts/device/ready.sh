@@ -138,7 +138,10 @@ if (( WALK )); then
   # Launch instead of refusing (2026-11-09): the old gate stopped on "app not running" and
   # waited for a go that only ever said "launch it". A dead console stream is launched too,
   # since the walk needs the stream and console.sh start relaunches the app anyway.
-  pid="$(T 40 xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /NuvioTV\.app\/NuvioTV$/ {print $1}')"
+  # The match is on the executable inside any .app folder (2026-12-24): an app installed from a
+  # copy named plain.app runs as plain.app/NuvioTV, and the old NuvioTV.app-only match refused it
+  # twice as "not running" while it was up.
+  pid="$(T 40 xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /\.app\/NuvioTV$/ {print $1}')"
   stream_ok=0; [[ -f "$CONF/console.pid" ]] && kill -0 "$(cat "$CONF/console.pid")" 2>/dev/null && stream_ok=1
   if [[ -z "$pid" || $stream_ok -eq 0 ]]; then
     if (( LAUNCH )); then
@@ -146,7 +149,7 @@ if (( WALK )); then
       "$HERE/console.sh" start >/dev/null || note "console.sh start failed; preflight will say why"
       for _ in $(seq 1 10); do
         sleep 2
-        pid="$(T 40 xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /NuvioTV\.app\/NuvioTV$/ {print $1}')"
+        pid="$(T 40 xcrun devicectl device info processes --device "$ATV_UDID" 2>/dev/null | awk '$2 ~ /\.app\/NuvioTV$/ {print $1}')"
         [[ -n "$pid" ]] && break
       done
       [[ -n "$pid" ]] && note "app launched (pid $pid); if the profile picker is showing, select the Test profile (\"Test 2\") before the first step" || note "app did not come up within 20 s"

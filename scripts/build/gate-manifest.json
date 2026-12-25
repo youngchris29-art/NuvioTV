@@ -269,6 +269,19 @@
       "id": "StageTabBarInsetUITests"
     },
     {
+      "id": "HomeCatalogClearUITests",
+      "note": "S3 (2026-12-24): disables and re-enables the fixture guest's Cinemeta; its teardown re-enables it even when the test fails"
+    },
+    {
+      "id": "MPVTrackerStartUITests",
+      "env": {
+        "PLAYER_BAR_PROBE": "1",
+        "PLAYER_SMOKE_URL": "{server}/test-long.mkv",
+        "AETHER_SMOKE_URL": "{server}/aether-long.mkv"
+      },
+      "note": "O3b-m (2026-12-24): mpv's tracker start position (ts= on the seek probe) under debug.mpvStaleClockUntilTrackerStart; the saved-progress leg leaves smoke-mpv progress on the fixture profile, as other legs do"
+    },
+    {
       "id": "NuvioTVUITests/test16SettingsNewRows"
     },
     {

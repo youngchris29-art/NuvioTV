@@ -18,7 +18,8 @@
 #   exit 2  config missing (~/.config/nuvio-ipad/config.env) or clone missing
 #   exit 4  retried next slot: iPad unreachable (notified once after 21:00), or the machine-wide
 #           build lock (scripts/build/with-lock.sh) stayed held past the wait below (LAST_RESULT
-#           deferred, LAST_CAUSE build-lock-held: ...); nothing was built or installed
+#           deferred, LAST_CAUSE build-lock-held: ...), or free disk is under the minimum (notified,
+#           LAST_RESULT deferred, LAST_CAUSE low-disk: ...); nothing was built or installed
 #
 #   --force             rebuild and reinstall even if nothing changed
 #   --dry-run           print the decision and stop before touching the clone or the iPad
@@ -28,6 +29,8 @@
 # runs beside another clone's Gradle or Xcode build on the 8 GB Mac. It waits up to
 # NUVIO_BUILD_LOCK_WAIT seconds (default 2700 = 45 min; the next scheduled slot is the retry).
 # prepare-ios-dependencies.sh only downloads and takes no lock.
+# It also refuses to start when the clone's volume has under 25 GB free (NUVIO_IPAD_MIN_FREE_GB
+# overrides): on 2026-12-26 a build's swap filled a nearly full disk and the Mac kernel-panicked.
 # State lives in ~/.config/nuvio-ipad/state.env; logs in ~/Library/Logs/nuvio-ipad/.
 # Nothing here is pushed anywhere: the side clone is detached at a tag, never committed.
 set -uo pipefail
@@ -170,8 +173,26 @@ if [ -z "$TARGET" ]; then
   log "FAILED: no release tag known (GitHub unreachable and nothing installed yet)"
   save_state failed "no-tag: GitHub unreachable and nothing installed yet"; exit 1
 fi
+
+# 2b. Room to build? -----------------------------------------------------------------------
+MIN_FREE_GB="${NUVIO_IPAD_MIN_FREE_GB:-25}"
+# NUVIO_IPAD_FREE_GB exists only so tests/low-disk-test.sh can inject a reading.
+FREE_GB="${NUVIO_IPAD_FREE_GB:-$(df -g "$CLONE" 2>/dev/null | awk 'NR==2 {print $4}')}"
+case "$FREE_GB" in
+  ''|*[!0-9]*) log "free disk could not be read; not blocking the refresh"; FREE_GB="" ;;
+esac
+if [ -n "$FREE_GB" ] && [ "$FREE_GB" -lt "$MIN_FREE_GB" ]; then
+  if [ "$DRY" = 1 ]; then
+    echo "DRY-RUN would defer $TARGET: free disk ${FREE_GB} GB is under the ${MIN_FREE_GB} GB minimum"
+    exit 0
+  fi
+  log "free disk ${FREE_GB} GB is under the ${MIN_FREE_GB} GB minimum; not building, will retry next slot"
+  notify "Nuvio iPad refresh deferred" "Free disk ${FREE_GB} GB, need ${MIN_FREE_GB} GB. Free some disk space; the next slot retries."
+  save_state deferred "low-disk: free disk ${FREE_GB} GB is under the ${MIN_FREE_GB} GB minimum; the build's swap needs room (kernel panic 2026-12-26); nothing built or installed, the next slot retries"
+  exit 4
+fi
 if [ "$DRY" = 1 ]; then
-  echo "DRY-RUN would build $TARGET and install on $IPAD_UDID"
+  echo "DRY-RUN would build $TARGET and install on $IPAD_UDID (free disk ${FREE_GB:-?} GB, minimum ${MIN_FREE_GB} GB)"
   exit 0
 fi
 

@@ -605,3 +605,28 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [Update Hungarian translation (subtitle sync panel) (#3093)](https://github.com/NuvioMedia/NuvioMobile/pull/3093) @emgeje  
 > - [feat(player): let the addon of the current episode supply the next one first (#3048)](https://github.com/NuvioMedia/NuvioMobile/pull/3048) @skoruppa  
 > 
+
+## 1.1.0-beta.12 — 2026-12-26
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.12
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.12-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - d78165bae fix(autosync): align sparse subtitles to exact cue starts @tapframe  
+> - 3e0e30186 fix(ios): use the shared cue search and rename the Usenet test @tapframe  
+> - [Fix #3192: Keep the audio track when an ASS subtitle rebuilds the player (#3193)](https://github.com/NuvioMedia/NuvioMobile/pull/3193) @DAnaeto  
+> - bb4099922 fix(addons): merge local edits with the latest server list @tapframe  
+> - [fix(player): do not read any video file served at a playlist address whole (#3180)](https://github.com/NuvioMedia/NuvioMobile/pull/3180) @skoruppa  
+> - [fix(profiles): say why the PIN could not be checked in the profile switcher (#3173)](https://github.com/NuvioMedia/NuvioMobile/pull/3173) @vinayworks666  
+> - [Fix #3162: Look up skip times again after a failed request (#3171)](https://github.com/NuvioMedia/NuvioMobile/pull/3171) @DAnaeto  
+> - [Keep the resume position when the source changes before playback starts (#3151)](https://github.com/NuvioMedia/NuvioMobile/pull/3151) @DAnaeto  
+> - [Stop requesting a failed next page without end in folders and comments (#3152)](https://github.com/NuvioMedia/NuvioMobile/pull/3152) @DAnaeto  
+> - [Accept add-on manifests with null behaviorHints (#3157)](https://github.com/NuvioMedia/NuvioMobile/pull/3157) @DAnaeto  
+> - [fix(player): unlock the rotation after Android restarted the app (#3136)](https://github.com/NuvioMedia/NuvioMobile/pull/3136) @vinayworks666  
+> - [fix(trakt): honor Retry-After on activity checks (#3101)](https://github.com/NuvioMedia/NuvioMobile/pull/3101) @Niklaus1911  
+> - [feat(autosync): faster embedded subtitle sync, cut recovery, and audio sync resume fixes (#3026)](https://github.com/NuvioMedia/NuvioMobile/pull/3026) @DavidVamaiotu  
+> - [feat(usenet): per-indexer search modes, filters, sort priority and result labels (#3044)](https://github.com/NuvioMedia/NuvioMobile/pull/3044) @kernexshadow  
+> 

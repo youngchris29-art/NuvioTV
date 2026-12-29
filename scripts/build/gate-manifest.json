@@ -288,6 +288,9 @@
       "id": "NuvioTVUITests/test82SettingsExplainerFollowsFocus"
     },
     {
+      "id": "NuvioTVUITests/test109AppearanceLandsOnSelectedSwatch"
+    },
+    {
       "id": "ProfileSwitchBarrierUITests",
       "timeout_s": 600
     },

@@ -630,3 +630,24 @@ Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-relea
 > - [feat(autosync): faster embedded subtitle sync, cut recovery, and audio sync resume fixes (#3026)](https://github.com/NuvioMedia/NuvioMobile/pull/3026) @DavidVamaiotu  
 > - [feat(usenet): per-indexer search modes, filters, sort priority and result labels (#3044)](https://github.com/NuvioMedia/NuvioMobile/pull/3044) @kernexshadow  
 > 
+
+## 1.1.0-beta.13 — 2026-12-29
+
+https://github.com/NuvioMedia/NuvioMobile/releases/tag/1.1.0-beta.13
+
+Assets: androidApp-full-arm64-v8a-release.apk, androidApp-full-armeabi-v7a-release.apk, androidApp-full-x86-release.apk, androidApp-full-x86_64-release.apk, nuvio-1.1.0-beta.13-full-release.ipa
+
+> > [!IMPORTANT]
+> > **Beta builds are for testing purposes and may contain bugs, regressions, or unexpected issues.** If you prefer a reliable experience, we recommend staying on the **Stable** channel.
+> 
+> - e8dc38deb match detail action icons @tapframe  
+> - [Update Spanish mobile translations (#3238)](https://github.com/NuvioMedia/NuvioMobile/pull/3238) @IberianSoldierPC  
+> - [i18n(pt-BR): consolidated pt-BR catalog from the fork (#3240)](https://github.com/NuvioMedia/NuvioMobile/pull/3240) @jhojhocraazy  
+> - [i18n: add French strings for Usenet filters and partial sync status (#3210)](https://github.com/NuvioMedia/NuvioMobile/pull/3210) @SK-Gits  
+> - [Fix #3199: Keep the subtitle when switching to other decoders (#3207)](https://github.com/NuvioMedia/NuvioMobile/pull/3207) @DAnaeto  
+> - [Fix #3198: Apply an audio track picked while the video loads (#3206)](https://github.com/NuvioMedia/NuvioMobile/pull/3206) @DAnaeto  
+> - [Fix #3197: Select an add-on ASS subtitle despite a preferred language (#3205)](https://github.com/NuvioMedia/NuvioMobile/pull/3205) @DAnaeto  
+> - [Fix #3196: Restore the right one of several matching audio tracks (#3204)](https://github.com/NuvioMedia/NuvioMobile/pull/3204) @DAnaeto  
+> - [Fix #3195: Keep the position when an ASS subtitle rebuilds the player (#3203)](https://github.com/NuvioMedia/NuvioMobile/pull/3203) @DAnaeto  
+> - [i18n(vi): update usenet strings and autosync toast (#3200)](https://github.com/NuvioMedia/NuvioMobile/pull/3200) @blueocean2308  
+> 

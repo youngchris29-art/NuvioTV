@@ -13,7 +13,24 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
-## Landed 2026-12-27 and 2026-12-28, NOT cut: Aether tracker start, MDBList sign-in flag, lost tracker stop (`tvos-shared-extraction` `1a0b4306d4`, outer `1688f8c`)
+## beta.32 RELEASED 2026-12-30T14:33Z (public; build 160, `da5cc6ea9e`, tag `tvos-v0.3.0-beta.32`, both repos Latest)
+
+- **Carries:** everything landed since beta.31: the Aether tracker start, MDBList sign-in flag and lost tracker stop (section below), and the 2026-12-27 upstream-and-reports batch waves 1, 1b, 2, 2c (the reporter's PR #8 on the app repo, large badge packs), 2b and 3 (end time on the mpv and Aether playback bar, wrapping audio rows), app tip `b0461a7f7c`, plus `da5cc6ea9e` (build 160). **No new setting since beta.31.** No RC for this build. Wave 3b is NOT in it.
+- **On whose word (Christian, EST):** "Go for cut point 1" (12-29 22:13); "Public beta.32; approve the notes" (12-29 23:56); "Yes publish" (12-30 09:11); "Allow" (12-30, about 09:32, in the build thread, after the app's auto mode had refused the publish command at 00:07 and 09:13 before it ran).
+- **Box pass before the cut:** Living Room, 12-29 21:04 to 21:36 EST, on `b0461a7f7c`: six of seven rows pass; the episode badge row was not run.
+- **Done in order:**
+  1. `da5cc6ea9e` (build 160) pushed on `tvos-shared-extraction` (12-30 00:00).
+  2. Outer `74acea6` (three README lines; pointer to `da5cc6ea9e`) pushed on `main`.
+  3. `release-beta.sh --dry-run --tag tvos-v0.3.0-beta.32 --prev-tag tvos-v0.3.0-beta.31 --changelog <notes>` under the build lock, detached in `screen`, 00:00 to 00:07: BUILD SUCCEEDED, `Package.resolved` unchanged, stamp build 160 + tag + `da5cc6ea`.
+  4. Outer `main` moved to `f8a5fc9` at 07:10 (the scheduled upstream check, docs only, pointer and README unchanged). The coordinator released its own guard for that commit (coordinator's call, not a word from Christian).
+  5. `release-beta.sh --skip-build …` 09:32 to 09:33: releases created on NuvioMobile (14:32:47Z) and NuvioTV (14:33:14Z), each marked Latest.
+  6. `gh release edit --notes-file <list-free notes>` on both repos in the same command (the 36 generated commit lines removed; public for under a minute).
+- **Read back (09:33):** body equal to the list-free notes on both; not a draft; Latest on both, so no prerelease badge, as with beta.31; asset `NuvioTV.ipa` 44,930,395 B on both (+30 KB on beta.31), sha256 `7e3ba532…` equal to the local file; `releases/latest/download/NuvioTV.ipa` answers 200 on both; tag at `da5cc6ea9e` on NuvioMobile and `f8a5fc99ea2d5c4456c46de58db599012024ffdf` on NuvioTV; tags fetched in both checkouts.
+- **Notes:** `docs/comms-beta32-release-notes-2026-12-29.md`, published text in `docs/comms-beta32-release-notes-published-2026-12-29.md` (lint 5/5, word for word the approved text). The notes file's internal part says the cleanse was not run while its frontmatter says cleansed; the README lines file says `cleansed: false`. README as a whole scores 4/5, as it did before the three lines.
+- **Not verified:** the build 160 IPA itself was not installed on the box; Christian's VoiceOver checks on the end time and a wrapped audio row, and Trakt on Test 2, were NOT done before this cut; the episode badge row; most tracker changes against a real account (named in the notes).
+- **After the release (Christian, 12-30 10:01 EST: "commit and push; approve tracker update; draft both"):** this file committed and pushed on outer `main`; the tracker database update for beta.32 approved; the Reddit update and the GitHub reply to the badge-pack reporter are drafted for his review, NOT SENT. Read back a second time by the coordinator at 09:34 EST (same result). **Still needs his word:** sending the Reddit block and comment, DMs, any issue or PR comment.
+
+## Landed 2026-12-27 and 2026-12-28, cut in beta.32: Aether tracker start, MDBList sign-in flag, lost tracker stop (`tvos-shared-extraction` `1a0b4306d4`, outer `1688f8c`)
 
 - **Two landings on `ee5fab99fa` (beta.31), six commits, on Christian's words.** 12-27 13:53 EST, "Land it": five commits to `f57a71865b` (`4a47491350`, `30507f4b39`, `9a9f7acd34`, `0183776974`, `f57a71865b`), outer `b0e49bd`. 12-28 06:34 EST, "Land it": one commit to `1a0b4306d4`, outer `1688f8c`. Each was a fast-forward from the ownership side clone, fetched into the main checkout; GitHub read back after each push. **No new setting**, no new user-facing string. **Cut: on hold** ("Hold for now", 12-27, for the first pair; the third fix rides with it). No tag, no comms.
 - **Aether tracker start (part of GitHub #38, BUG-271; #38 stays open).** On Aether the "started watching" update to Trakt, Simkl and MDBList waits until the duration is known, so a resume by position starts at the resume percent. Before, it went out at 0 %. Codex review clean in round 2.

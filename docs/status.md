@@ -13,6 +13,20 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Wave 6b LANDED 2027-01-01 (`tvos-shared-extraction` `232f3adabd`, outer `eba770c`, NOT cut): plugin repositories on the identity gate
+
+- **On Christian's "Land it now"** (read 12:17 EST). Fast-forward of nine commits from `9f1520e12e`; both remotes read back at 12:18 EST (app `232f3adabd2f72f9add6754efac5cfcec8eae004`, outer `eba770c124a9b1bae0d6a954cc213a1a89c2d0e5`). No tag, no comms, **no new setting**. 42 files, all Kotlin.
+- **What changed:** a plugin repository install, refresh or sync counts only for the account and profile it was started for; a plugin change made during a sync is no longer overwritten by it; signing out stops a running sync.
+- **Review:** three Codex code rounds. Round 3 ended 0 P1 / 1 P2 / 0 P3; the P2 was declined on Christian's word, so nothing is open.
+- **Gate:** PASS on that tip, 01-01 10:49 to 11:59 EST, one attempt. Kotlin 5,199 / 4,605 / 454; NuvioTVTests 5,111 with 6 expected skips; UI list 35 run with one known failure (`testPostPlayPlayAgainUnchanged`) and one expected skip; two sign-out UI tests on the batch simulator.
+- **Four accepted known limits** (Christian, 01-01 09:06 EST):
+  - AH1: after a switch that fails at a later step, a profile picked again during its own full sync can go without its plugins until a later full sync. If a repository is added or removed in that time, the upload replaces the server's list, and the missing repositories are lost on every device.
+  - AH2: the same wait after the open profile was deleted, also while the last full sync is still running.
+  - Row 18: if the open profile is deleted while a pull for a shared list runs, that answer is discarded and nothing is noted as owed.
+  - AG1: an open plugin list keeps showing the old list after a change of sharing, until the next loading read, edit or sync. Its fix is a later small change.
+- **Not covered by the partial gate:** UI tests outside the plan's list (the other player, subtitles, disk cache, Home layout, Library); the plugin screen's own actions and a real source search through a plugin, which no UI test covers.
+- **Owed on the box before a cut (Test 2, on Christian's word):** write time of a large plugin file; switching profile during a refresh; installing a repository and switching at once.
+
 ## beta.32 RELEASED 2026-12-30T14:33Z (public; build 160, `da5cc6ea9e`, tag `tvos-v0.3.0-beta.32`, both repos Latest)
 
 - **Carries:** everything landed since beta.31: the Aether tracker start, MDBList sign-in flag and lost tracker stop (section below), and the 2026-12-27 upstream-and-reports batch waves 1, 1b, 2, 2c (the reporter's PR #8 on the app repo, large badge packs), 2b and 3 (end time on the mpv and Aether playback bar, wrapping audio rows), app tip `b0461a7f7c`, plus `da5cc6ea9e` (build 160). **No new setting since beta.31.** No RC for this build. Wave 3b is NOT in it.

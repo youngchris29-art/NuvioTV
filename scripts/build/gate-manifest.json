@@ -39,7 +39,9 @@
     "              passes is fine; one that fails still fails.",
     "",
     "\"unit\" carries the same expect_skip map for the NuvioTVTests scheme. \"kotlin\".expected_skipped is",
-    "the number of skipped Kotlin tests allowed per task (the XML reports are the source).",
+    "the number of skipped Kotlin tests allowed per task (the XML reports are the source). A Kotlin",
+    "task's \"min_tests\" is the fewest tests its leg must have run, counted from the reports of that run",
+    "(subfolders included); below it the step is ERROR. Omit it for no check. Raise it as tests are added.",
     "",
     "KNOWN CASES seeded 2026-11-17 from the Stage B full gate (logs: NuvioMobile-upstream-ports-fix",
     "iosApp/build/gate-logs/final-b4/, sum.txt, sum-x.txt, sum-p.txt) and the batch doc",
@@ -68,9 +70,9 @@
   },
   "kotlin": {
     "tasks": [
-      {"task": ":shared:jvmTest", "reports": "shared/build/test-results/jvmTest"},
-      {"task": ":shared:tvosSimulatorArm64Test", "reports": "shared/build/test-results/tvosSimulatorArm64Test"},
-      {"task": ":composeApp:iosSimulatorArm64Test", "reports": "composeApp/build/test-results/iosSimulatorArm64Test"}
+      {"task": ":shared:jvmTest", "reports": "shared/build/test-results/jvmTest", "min_tests": 5150},
+      {"task": ":shared:tvosSimulatorArm64Test", "reports": "shared/build/test-results/tvosSimulatorArm64Test", "min_tests": 4550},
+      {"task": ":composeApp:iosSimulatorArm64Test", "reports": "composeApp/build/test-results/iosSimulatorArm64Test", "min_tests": 450}
     ],
     "expected_skipped": 0
   },

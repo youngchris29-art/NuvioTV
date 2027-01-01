@@ -4,11 +4,13 @@
 #   scripts/build/gate.sh --repo <clone or submodule> --sim <udid> --out <log dir> [options]
 #
 # Steps, in order (each one runs under scripts/build/with-lock.sh and logs to its own file in --out):
-#   kotlin     one `./gradlew <task>` per manifest task, one after another (:shared:jvmTest, then
+#   kotlin     one `./gradlew <task> --rerun` per manifest task, one after another (:shared:jvmTest, then
 #              :shared:tvosSimulatorArm64Test, then :composeApp:iosSimulatorArm64Test), each leg taking the
 #              build lock on its own; a failed leg stops the rest; all output in kotlin.log (decision BI,
 #              2026-12-16: the 8 GB Mac panicked under the joint invocation)
-#              (counts come from the XML reports, not the console)
+#              (counts come from the XML reports, not the console). --rerun forces the test task itself, so
+#              Gradle cannot skip it as up to date or take it from its cache. Only reports written by this
+#              run count; a leg with none, or with fewer tests than its min_tests in the manifest, is ERROR
 #   debug      Debug simulator build   (scheme NuvioTV, iosApp/build/DerivedData)
 #   release    Release simulator build (same)
 #   unit       xcodebuild test -scheme NuvioTVTests   (iosApp/build/DerivedDataUITests)
@@ -62,8 +64,8 @@
 #                        failures, flaky reruns, UNEXPECTED skips and expected skips. Also printed.
 #   result words         PASS; BASELINE (only known-baseline failures); FLAKY (a known-flaky test
 #                        failed, then passed its rerun); FAIL; ERROR (no result: timeout, crash, build
-#                        failure, no test ran); SKIPS (nothing failed but a test skipped that the
-#                        manifest does not expect to skip).
+#                        failure, no test ran, too few Kotlin tests ran); SKIPS (nothing failed but a
+#                        test skipped that the manifest does not expect to skip).
 #   exit code            0 every step that ran is PASS, BASELINE or FLAKY and no skip was unexpected
 #                        1 a FAIL, ERROR or unexpected skip
 #                        2 usage, a refused simulator, a missing fixture file
@@ -369,19 +371,21 @@ def parse_xctest_log(path):
 
 
 def kotlin_counts(repo, reports_dir, since):
+    """Counts of the XML reports written at or after `since`; older ones are only counted as files."""
     d = os.path.join(repo, reports_dir)
     total = failed = skipped = fresh = 0
     bad, skips = [], []
     files = sorted(glob.glob(os.path.join(d, "**", "*.xml"), recursive=True))  # O1a: jvmTest/isolated too
     for x in files:
+        if os.path.getmtime(x) < since:
+            continue
+        fresh += 1
         try:
             root = ET.parse(x).getroot()
         except (ET.ParseError, OSError):
             bad.append(os.path.basename(x) + " (unreadable report)")
             failed += 1
             continue
-        if os.path.getmtime(x) >= since:
-            fresh += 1
         suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
         for s in suites:
             total += int(s.get("tests", 0))
@@ -798,41 +802,50 @@ class Gate:
     def step_kotlin(self, step):
         k = self.manifest.get("kotlin", {})
         tasks = k.get("tasks", [])
-        t0 = time.time()
+        starts = {}
         # One gradle invocation per manifest task, in manifest order, each through run_locked (so each leg
         # takes the build lock on its own). All legs share kotlin.log (leg 2+ append, each behind a banner).
         # timeout_s applies PER LEG (it is measured from the lock being acquired, as before). A leg that
         # fails or times out stops the step; the later legs do not run. wall and lock_wait are sums over
-        # the legs that ran.
+        # the legs that ran. --rerun applies to the named task only, not to what it depends on.
         rc, wall, lock_wait, timed_out = 0, 0.0, 0.0, False
         ran, not_ran = [], []
         for i, t in enumerate(tasks):
             if rc != 0 or timed_out:
                 not_ran.append(t)
                 continue
+            starts[t["task"]] = time.time()
             lrc, lwall, llock, ltimed = self.run_locked(
-                "kotlin", ["./gradlew", t["task"]], "kotlin.log", k.get("timeout_s", 5400),
+                "kotlin", ["./gradlew", t["task"], "--rerun"], "kotlin.log", k.get("timeout_s", 5400),
                 append=i > 0, banner="kotlin leg %d/%d: %s" % (i + 1, len(tasks), t["task"]))
+            if self.dry:
+                print("  # forced; only reports of this run count; ERROR if there are none" + (
+                    " or under %d tests" % t["min_tests"] if t.get("min_tests") else ""))
             ran.append(t)
             rc, timed_out = lrc, ltimed
             wall += lwall
             lock_wait += llock
         if self.dry:
             return
-        notes, total, failed, skipped, bad, skips, stale = [], 0, 0, 0, [], [], []
+        notes, total, failed, skipped, bad, skips, no_result = [], 0, 0, 0, [], [], []
         for t in ran:
-            c = kotlin_counts(self.repo, t["reports"], t0)
+            c = kotlin_counts(self.repo, t["reports"], starts[t["task"]])
             total += c["total"]; failed += c["failed"]; skipped += c["skipped"]
             bad += ["%s %s" % (t["task"], b) for b in c["bad"]]
             skips += ["%s %s" % (t["task"], s) for s in c["skips"]]
             notes.append("%s %d" % (t["task"].split(":")[-1], c["total"]))
             if c["files"] == 0:
-                stale.append(t["task"] + " has no XML reports")
+                no_result.append(t["task"] + " has no XML reports")
             elif c["fresh"] == 0:
-                stale.append(t["task"] + " up to date (reports from an earlier run)")
+                no_result.append(t["task"] + " wrote no report in this run (only reports from an earlier run)")
+            else:
+                if c["fresh"] < c["files"]:
+                    notes[-1] += " (%d older report files not counted)" % (c["files"] - c["fresh"])
+                if c["total"] < int(t.get("min_tests", 0)):
+                    no_result.append("%s ran %d tests, fewer than min_tests %d" % (t["task"], c["total"], t["min_tests"]))
         note = " / ".join(notes)
-        if stale:
-            note += "; " + "; ".join(stale)
+        if no_result:
+            note += "; " + "; ".join(no_result)
         if not_ran:
             note += "; " + "; ".join("%s not run (an earlier leg failed)" % t["task"] for t in not_ran)
         if lock_wait:
@@ -845,7 +858,7 @@ class Gate:
             result, note = "ERROR", "gradle exit %d with no failed test in the reports (compile or task failure, see kotlin.log); %s" % (rc, note)
         elif rc != 0 or failed:
             result = "FAIL"
-        elif any("no XML" in s for s in stale):
+        elif no_result:
             result = "ERROR"
         elif unexpected:
             result = "SKIPS"

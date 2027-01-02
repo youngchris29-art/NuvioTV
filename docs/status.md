@@ -13,6 +13,22 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Issue 46 forced-subtitle fix LANDED 2027-01-02 (`tvos-shared-extraction` `b120999a0d`, outer `b6f0075`, NOT cut): forced subtitles obey Off on the Apple player
+
+- **On Christian's "Land it now"** (read 00:09 EST). Fast-forward of one commit from `2b01bf284a`; the app remote was read back at 00:10 EST (`b120999a0dcc9d12b0a446306c65a0eb13bcced7`). No tag, no comms, **no new setting**, no new string. 5 files, all Swift, 101 app lines added and removed.
+- **What changed:** with Subtitles at Off, the Apple player no longer draws a file's forced subtitle track. The app's playlist used to mark it as forced, and tvOS draws such a track even under Off. It is now an ordinary track at the end of the Subtitles list and can be picked there. mpv and Aether are not changed.
+- **Still open (stage 9c, paper first):** with a subtitle language set in the app, Off in the player still leaves the plain subtitles on. On and then Off does not help. This is older than the change: the tip before it does the same on the box. The cause is not known.
+- **GitHub issue 46 stays open.** The reporter's case is not confirmed: it can be the forced track, the open fault above, or something else.
+- **Review:** two Codex code rounds. The first had 0 P1 / 0 P2 / 1 P3, and the P3 was declined; the second, on the landed commit, was CLEAN.
+- **Gate:** PASS on that tip, 01-01 23:05 to 01-02 00:01 EST, one attempt, partial by plan. Kotlin 5,226 / 4,632 / 454; NuvioTVTests 5,128 with 6 expected skips; the listed UI classes passed except one known failure (`testPostPlayPlayAgainUnchanged`). No UI test opens the Apple player's subtitle menu.
+- **Box checks on that commit (01-01, Living Room, Test 2, a local clip):** B1 (nothing drawn under Off), B2 (On picks the plain track) and B3 (the forced track can be picked, and Off removes it) pass. B4 (a language set, then Off) starts the right track, but Off does not remove it: the open fault above.
+- **Accepted costs (Christian's "Build it", 01-01 19:23 EST):**
+  - Viewers with Off who relied on forced lines have to pick the track again for each video.
+  - If a file has only a forced track in the chosen language, its lines no longer start by themselves.
+  - With "use forced subtitles" on (set on another device; the Apple TV has no row for it), a change of audio language does not bring up the new language's forced track by itself, and no forced track starts when no audio track is known.
+  - The subtitles tvOS shows for about 10 seconds after a skip back stay, if that Apple TV setting is on.
+- **Owed on the box before the next release (Test 2, on Christian's word):** B5 a forced track in another language than the audio; B6 a skip back under Off; B7 Home and back, and late add-on subtitles, under Off and with the forced track picked; B8 Closed Captions + SDH off and on; B9 "use forced subtitles" on, with a change of audio.
+
 ## Wave 6c (small step) LANDED 2027-01-01 (`tvos-shared-extraction` `2b01bf284a`, outer `50407f1`, NOT cut): opening Add-ons fetches the add-on list
 
 - **On Christian's "Land it now"** (read 21:50 EST). Fast-forward of four commits from `232f3adabd`; the app remote was read back at 21:51 EST (`2b01bf284aeebc46d6c9076ee3e30b78a590db8e`). No tag, no comms, **no new setting**, no new string. 9 files, 171 app lines added and removed.

@@ -13,6 +13,20 @@ Later cuts not recorded in these notes: the submodule carries tags `tvos-v0.3.0-
 - The `docs/` mirror to `youngchris29-art/nuvio-notes` started 2026-11-02.
 - Device builds: the free team's device list was empty on 2026-10-29, so the concrete Living Room destination plus `-allowProvisioningDeviceRegistration` has been needed since.
 
+## Wave 6c (small step) LANDED 2027-01-01 (`tvos-shared-extraction` `2b01bf284a`, outer `50407f1`, NOT cut): opening Add-ons fetches the add-on list
+
+- **On Christian's "Land it now"** (read 21:50 EST). Fast-forward of four commits from `232f3adabd`; the app remote was read back at 21:51 EST (`2b01bf284aeebc46d6c9076ee3e30b78a590db8e`). No tag, no comms, **no new setting**, no new string. 9 files, 171 app lines added and removed.
+- **What changed:** opening Add-ons, or coming back to the app with Add-ons showing, fetches the account's add-on list. Before, a change made on another device showed only after a start or a profile pick. A change on the TV whose upload failed is kept: no list is fetched until a later change uploads, the app restarts or a profile is picked.
+- **Review:** two Codex code rounds and one Opus delta round, no P1 or P2 and no finding in the app code. Ended on Christian's "Best effort" (15:46 EST); the last commit, tests only, was not reviewed.
+- **Gate:** PASS on that tip, 01-01 16:21 to 17:44 EST, one attempt. Kotlin 5,226 / 4,632 / 454; NuvioTVTests 5,117 with 6 expected skips; the listed UI classes passed except one known failure (`testSettingsRowOpensManageFromPhoneRail`).
+- **Known focus fault, older than this wave:** that same test (Settings, Manage from phone, with the rail: focus stays on the rail's Add-ons item) failed in 3 of 20 runs without this wave and 6 of 20 with it (p = 0.45). The logs show this wave's call starts only after those runs are decided. 20 runs do not show that the rates are equal. Not fixed.
+- **Known limits, accepted with "Build, all recommended":**
+  - A change made elsewhere is still lost without a word if something is changed on the TV before the list arrives, if the fetch fails, if an earlier TV change could not be uploaded, or while Add-ons stays open.
+  - Removing every add-on on another device never reaches the TV.
+  - Changes made after an offline start, or during a very first upload that fails, vanish when Add-ons opens instead of at the next start.
+- **Not covered by the gate:** the fetch itself. The fixture is a guest and a guest has no account list, so no UI test makes the request.
+- **Owed on the box before a cut (Test 2, on Christian's word):** a change made on the phone shows when Add-ons opens; a change on the TV right after opening loses nothing from the phone; switching add-ons off and on quickly and leaving the tab, nothing jumps back.
+
 ## Wave 6b LANDED 2027-01-01 (`tvos-shared-extraction` `232f3adabd`, outer `eba770c`, NOT cut): plugin repositories on the identity gate
 
 - **On Christian's "Land it now"** (read 12:17 EST). Fast-forward of nine commits from `9f1520e12e`; both remotes read back at 12:18 EST (app `232f3adabd2f72f9add6754efac5cfcec8eae004`, outer `eba770c124a9b1bae0d6a954cc213a1a89c2d0e5`). No tag, no comms, **no new setting**. 42 files, all Kotlin.
